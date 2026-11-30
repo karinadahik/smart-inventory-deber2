@@ -11,9 +11,41 @@ pass() { echo "PASS  $1"; }
 fail() { echo "FAIL  $1  (esperado: $2, observado: $3)"; exit 1; }
 expect() { [ "$2" = "$3" ] && pass "$1" || fail "$1" "$2" "$3"; }
 
+sat_tmp=$(mktemp -d)
+trap 'rm -f -- "$sat_tmp"/{inventory,created,replay,headers,before,after}; rmdir -- "$sat_tmp"' EXIT
+inventory_url="$BASE_URL/api/v1/inventory?sku=SKU-1001&location=BOD-UIO&sort=expiresOn&size=100"
+
+stock_snapshot() {
+  local code
+  code=$(curl -sS -o "$1" -w '%{http_code}' -H "X-Api-Key: $OPS_KEY" "$inventory_url")
+  [ "$code" = 200 ] || fail "consulta de stock" 200 "$code"
+}
+
+reserved_by_lot() {
+  jq -ce '
+    select((.items | length) > 0 and .totalItems == (.items | length)
+      and all(.items[];
+        (.lotCode | type == "string" and length > 0)
+        and (.reserved | type == "number" and . >= 0)))
+    | .items | map({lotCode, reserved}) | sort_by(.lotCode)
+  ' "$1"
+}
+
 # SAT-1 consulta de stock (US-01)
-code=$(curl -s -o /tmp/sat_inv.json -w '%{http_code}' -H "X-Api-Key: $OPS_KEY" "$BASE_URL/api/v1/inventory?sku=SKU-1001&sort=expiresOn")
-expect "SAT-1 GET inventory => 200" 200 "$code"
+stock_snapshot "$sat_tmp/inventory"
+pass "SAT-1 GET inventory => 200"
+jq -e '
+  .page == 0 and .size == 100
+  and (.items | type == "array" and length > 0)
+  and .totalItems == (.items | length)
+  and all(.items[];
+    .sku == "SKU-1001" and .location == "BOD-UIO"
+    and (.lotCode | type == "string" and length > 0)
+    and ([.physical, .reserved, .available] | all(.[]; type == "number" and . >= 0))
+    and .available == (.physical - .reserved))
+' "$sat_tmp/inventory" >/dev/null \
+  && pass "SAT-1 pagina y cantidades por lote" \
+  || fail "SAT-1 pagina y cantidades por lote" "pagina y saldos validos" "respuesta incoherente"
 
 # SAT-2 sin credenciales => 401 ; sin scope => 403
 code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/api/v1/inventory")
@@ -25,16 +57,28 @@ expect "SAT-2b ops-console sin scope reserve => 403" 403 "$code"
 
 # SAT-3 reserva FEFO (US-02)
 body='{"sku":"SKU-1001","location":"BOD-UIO","quantity":35,"destination":"PEDIDO-SAT"}'
-code=$(curl -s -o /tmp/sat_res.json -w '%{http_code}' -X POST -H "X-Api-Key: $FULFILLMENT_KEY" \
+code=$(curl -s -o "$sat_tmp/created" -w '%{http_code}' -X POST -H "X-Api-Key: $FULFILLMENT_KEY" \
        -H "Idempotency-Key: $KEY" -H 'Content-Type: application/json' -d "$body" "$BASE_URL/api/v1/reservations")
 expect "SAT-3 POST reservations => 201" 201 "$code"
 
 # SAT-4 repetir la misma peticion => 200 y misma reserva (US-02 idempotencia)
-code=$(curl -s -o /tmp/sat_res2.json -w '%{http_code}' -X POST -H "X-Api-Key: $FULFILLMENT_KEY" \
+stock_snapshot "$sat_tmp/before"
+before=$(reserved_by_lot "$sat_tmp/before") \
+  || fail "SAT-4 saldo antes del replay" "lotes y saldos validos" "respuesta incoherente"
+code=$(curl -s -D "$sat_tmp/headers" -o "$sat_tmp/replay" -w '%{http_code}' -X POST -H "X-Api-Key: $FULFILLMENT_KEY" \
        -H "Idempotency-Key: $KEY" -H 'Content-Type: application/json' -d "$body" "$BASE_URL/api/v1/reservations")
 expect "SAT-4a replay => 200" 200 "$code"
-[ "$(jq -r .reservationId /tmp/sat_res.json)" = "$(jq -r .reservationId /tmp/sat_res2.json)" ] \
-  && pass "SAT-4b misma reservationId" || fail "SAT-4b misma reservationId" iguales distintas
+created_id=$(jq -er '.reservationId | strings | select(length > 0)' "$sat_tmp/created") \
+  || fail "SAT-4b reserva original" "ID no vacio" "ausente o invalido"
+replay_id=$(jq -er '.reservationId | strings | select(length > 0)' "$sat_tmp/replay") \
+  || fail "SAT-4b replay" "ID no vacio" "ausente o invalido"
+expect "SAT-4b misma reservationId" "$created_id" "$replay_id"
+replay_header=$(awk 'tolower($1) == "idempotent-replay:" { sub(/\r$/, ""); print $2 }' "$sat_tmp/headers")
+expect "SAT-4c cabecera Idempotent-Replay" true "$replay_header"
+stock_snapshot "$sat_tmp/after"
+after=$(reserved_by_lot "$sat_tmp/after") \
+  || fail "SAT-4 saldo despues del replay" "lotes y saldos validos" "respuesta incoherente"
+expect "SAT-4d stock reservado por lote sin cambios" "$before" "$after"
 
 # SAT-5 stock insuficiente => 409 con problem+json
 code=$(curl -s -o /tmp/sat_409.json -w '%{http_code}' -X POST -H "X-Api-Key: $FULFILLMENT_KEY" \
