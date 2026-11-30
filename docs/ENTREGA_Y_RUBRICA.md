@@ -29,9 +29,23 @@
 | APIs y contratos | `openapi/openapi.yaml`, controladores y `OpenApiContractTest` |
 | Mensajería | `OutboxWriter`, `OutboxPublisher`, `ProcessedEvents`, `RabbitConfig`; SAT-9 PASS en laboratorio; evidencia en sprint-4/resultados/SAT9_ejecucion.txt |
 | Pruebas y SAT | Testcontainers y `mvn verify` con CI verde; SAT-1..8 y SAT-9 en laboratorio, DAST pasivo; véase [triaje de hallazgos](security/DAST_TRIAGE.md); no equivale a todas las pruebas posibles |
-| CI/CD y DevSecOps | `.github/workflows/ci.yml`, staging temporal, fallo de smoke test y recuperación; sin gate formal de lint ni cobertura cuantificada; **sin rollback real de versión desplegada** |
+| CI/CD y DevSecOps | `.github/workflows/ci.yml`, Checkstyle básico en [CI de `2e7dcab`](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/45912739074), staging temporal y detención y recuperación tras fallo de smoke test. Rollback de una versión desplegada pendiente. |
 | Observabilidad | `docs/sprint-4/`, prometheus/alertas, k6, Jaeger, `runbook.md` |
 | Calidad de implementación | arquitectura por paquetes, manejo de excepciones, roles/scopes y Docker Compose |
 | Gestión/versiones/demo | PR #10 y corte técnico v1.0.2 (última publicación enlazada arriba); **guion de demo** disponible, **grabación/enlace aún no provistos** |
 
 **No se atribuye puntuación numérica ni se afirma cumplimiento del 100%**: corresponde al docente evaluar la cobertura de los pendientes.
+
+**Cobertura local con JaCoCo.** Las 23 pruebas ejecutadas únicamente con Surefire cubrieron el 23,55 % de las líneas (114/484) y el 21,26 % de las ramas (27/127). La medición excluye las pruebas de integración de Failsafe.
+
+## Capturas para la defensa
+
+| Qué demostrar | Evidencia disponible | Captura pendiente y ubicación |
+|---|---|---|
+| Pruebas, Checkstyle, seguridad y release | Sprint 3 E05–E12; Sprint 4 E08–E10 corresponden a `v1.0.0` | En [Actions para `2e7dcab`](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/45912739074), abrir `build-test` y mostrar Checkstyle y el resumen Maven. Abrir el release `v1.0.2` para identificar el corte publicado. |
+| Contrato y aceptación | OpenAPI versionado, SAT histórico y prueba de regresión HTTP | En Swagger UI, mostrar filtros y una respuesta real de una consulta GET, junto al YAML versionado. |
+| Rendimiento | [JSON de k6](sprint-4/resultados/k6-baseline.json) para consultas GET | Capturar el reporte de reservas 201 cuando se autorice y se ejecute el ensayo aislado. |
+| Salud, operación y mensajería | Sprint 4 E00–E02/E07, y [registro SAT-9](sprint-4/resultados/SAT9_ejecucion.txt) | En Jaeger, abrir el detalle de una traza correlacionada hasta el consumidor si se obtiene. En RabbitMQ, mostrar `inventory.dlq` después de un ensayo autorizado. |
+| Gobernanza | Checks del PR y publicación histórica | En GitHub, abrir Rules y Environments para capturar protección de `main` y aprobación de release cuando estén configuradas y verificadas. |
+
+Ocultar valores de API keys, tokens, cabeceras de autorización, credenciales y datos sensibles en capturas, logs y payloads.

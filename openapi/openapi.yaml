@@ -91,8 +91,8 @@ paths:
       x-required-scope: replenishment:read
       parameters:
         - { name: status, in: query, schema: { type: string, enum: [OPEN, APPROVED] } }
-        - { name: sku, in: query, schema: { type: string } }
-        - { name: supplier, in: query, schema: { type: string } }
+        - { name: sku, in: query, schema: { type: string, pattern: '^[A-Za-z0-9_-]{1,64}$' } }
+        - { name: supplier, in: query, schema: { type: string, pattern: '^[A-Za-z0-9_-]{1,64}$' } }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
       responses:
         '200':
