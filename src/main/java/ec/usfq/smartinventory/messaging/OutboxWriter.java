@@ -2,6 +2,8 @@ package ec.usfq.smartinventory.messaging;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.observation.Observation;
+import io.micrometer.observation.ObservationRegistry;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.util.Map;
@@ -22,11 +24,16 @@ public class OutboxWriter {
     private final JdbcTemplate jdbc;
     private final ObjectMapper mapper;
     private final Clock clock;
+    private final OutboxTracing tracing;
+    private final ObservationRegistry observations;
 
-    public OutboxWriter(JdbcTemplate jdbc, ObjectMapper mapper, Clock clock) {
+    public OutboxWriter(JdbcTemplate jdbc, ObjectMapper mapper, Clock clock, OutboxTracing tracing,
+                        ObservationRegistry observations) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.clock = clock;
+        this.tracing = tracing;
+        this.observations = observations;
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -35,11 +42,15 @@ public class OutboxWriter {
         var envelope = new EventEnvelope(eventId, routingKey, 1, clock.instant(),
                 correlationId != null ? correlationId : MDC.get("requestId"), "smart-inventory", payload);
         try {
-            jdbc.update("""
-                    insert into outbox (id, event_type, routing_key, payload, correlation_id, occurred_at)
-                    values (?, ?, ?, ?::jsonb, ?, ?)""",
-                    eventId, routingKey, routingKey, mapper.writeValueAsString(envelope),
-                    envelope.correlationId(), Timestamp.from(envelope.occurredAt()));
+            String body = mapper.writeValueAsString(envelope);
+            String context = mapper.writeValueAsString(tracing.capture());
+            Observation.createNotStarted("inventory.postgresql.outbox.insert", observations)
+                    .lowCardinalityKeyValue("db.system", "postgresql")
+                    .observe(() -> jdbc.update("""
+                            insert into outbox (id, event_type, routing_key, payload, correlation_id, occurred_at, trace_context)
+                            values (?, ?, ?, ?::jsonb, ?, ?, ?::jsonb)""",
+                            eventId, routingKey, routingKey, body, envelope.correlationId(),
+                            Timestamp.from(envelope.occurredAt()), context));
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("Cannot serialize event " + routingKey, e);
         }

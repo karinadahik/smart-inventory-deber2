@@ -1,0 +1,1 @@
+{"status":"success","data":{"alerts":[{"labels":{"alertname":"DeadLetterQueueNotEmpty","instance":"rabbitmq:15692","job":"rabbitmq-detailed","queue":"inventory.dlq","severity":"page","vhost":"/"},"annotations":{"summary":"Mensajes en DLQ: inspeccionar antes de re-procesar"},"state":"firing","activeAt":"2026-12-03T15:27:07.761478527Z","value":"1e+00"}]}}

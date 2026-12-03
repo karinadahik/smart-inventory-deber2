@@ -1,0 +1,11 @@
+services:
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    volumes:
+      - ./ops/alertmanager-lab.yml:/etc/alertmanager/alertmanager.yml:ro
+    depends_on: [alert-receiver]
+  alert-receiver:
+    image: python:3.12-alpine
+    command: ["python", "/lab/alert-receiver.py"]
+    volumes:
+      - ./ops/alert-receiver.py:/lab/alert-receiver.py:ro

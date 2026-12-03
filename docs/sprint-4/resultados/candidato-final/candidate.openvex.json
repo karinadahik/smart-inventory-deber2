@@ -1,0 +1,45 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "urn:uuid:08923696-590e-47bd-8540-cc2a14fd3cfb",
+  "author": "Equipo Smart Inventory - laboratorio",
+  "timestamp": "2026-12-03T15:42:10.8597828Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-47884"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/smart-inventory-final-lab@sha256:3efc9e75e2a2153b878ab3830795d7c0f6e1eb438d849fcbba7e81f588e7f589?repository_url=index.docker.io%2Flibrary%2Fsmart-inventory-final-lab",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.springframework/spring-webmvc@6.2.19"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "No se utiliza XsltView ni renderizado de vistas XSLT. Evaluacion limitada al codigo propio de Smart Inventory."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-47890"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/smart-inventory-final-lab@sha256:3efc9e75e2a2153b878ab3830795d7c0f6e1eb438d849fcbba7e81f588e7f589?repository_url=index.docker.io%2Flibrary%2Fsmart-inventory-final-lab",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.springframework/spring-webmvc@6.2.19"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "No se utilizan SSE con fragmentos de vistas. Evaluacion limitada al codigo propio de Smart Inventory."
+    }
+  ]
+}

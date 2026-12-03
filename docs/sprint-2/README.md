@@ -1,5 +1,9 @@
 # Sprint 2 — Implementación vertical, eventos y pruebas
 
+## Reconstrucción documental del 3 de diciembre de 2026
+
+El recorrido verificable del candidato incluye recepción, consulta, reserva y proyección de pedido. Consultar el [SAT y su evidencia](../sat.md) y los [contratos de evento](../events/README.md). La actualización se preparó para la entrega actual. Las revisiones y retrospectivas históricas conservan la evidencia disponible.
+
 **Tipo de documento:** reconstrucción técnica a partir del código, pruebas y evidencias posteriores. No sustituye un acta histórica de cierre del Sprint 2.
 
 ## Objetivo (según consigna)

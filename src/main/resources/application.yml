@@ -13,8 +13,13 @@ spring:
     username: ${RABBIT_USER:guest}
     password: ${RABBIT_PASSWORD:guest}
     publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+      observation-enabled: true
     listener:
       simple:
+        observation-enabled: true
         concurrency: 2
         max-concurrency: 4
         prefetch: 10
@@ -73,7 +78,7 @@ app:
     keys:
       - key: ${OPS_API_KEY:dev-ops-key}
         client: ops-console
-        scopes: [inventory:read, replenishment:read, replenishment:approve]
+        scopes: [inventory:read, inventory:receive, replenishment:read, replenishment:approve]
       - key: ${FULFILLMENT_API_KEY:dev-fulfillment-key}
         client: fulfillment
         scopes: [inventory:read, inventory:reserve]
@@ -84,3 +89,5 @@ app:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+    url: /contracts/openapi.yaml
+    disable-swagger-default-url: true

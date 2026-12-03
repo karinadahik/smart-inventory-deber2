@@ -101,6 +101,8 @@ public class ReservationService {
                 values (?, ?, ?, ?, ?, 'CONFIRMED', ?)""",
                 reservationId, cmd.sku(), cmd.location(), cmd.quantity(), cmd.destination(),
                 Timestamp.from(clock.instant()));
+        jdbc.update("insert into inventory_order (id, destination, inventory_status) values (?, ?, 'STOCK_RESERVED')",
+                reservationId, cmd.destination());
         for (Allocation a : allocations) {
             jdbc.update("update batch set reserved = reserved + ? where id = ?", a.quantity(), a.batchId());
             jdbc.update("insert into reservation_line (reservation_id, batch_id, lot_code, quantity) values (?,?,?,?)",

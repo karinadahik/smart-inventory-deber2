@@ -12,7 +12,7 @@ fail() { echo "FAIL  $1  (esperado: $2, observado: $3)"; exit 1; }
 expect() { [ "$2" = "$3" ] && pass "$1" || fail "$1" "$2" "$3"; }
 
 sat_tmp=$(mktemp -d)
-trap 'rm -f -- "$sat_tmp"/{inventory,created,replay,headers,before,after}; rmdir -- "$sat_tmp"' EXIT
+trap 'rm -f -- "$sat_tmp"/{inventory,created,replay,headers,before,after,insufficient,receipt}; rmdir -- "$sat_tmp"' EXIT
 inventory_url="$BASE_URL/api/v1/inventory?sku=SKU-1001&location=BOD-UIO&sort=expiresOn&size=100"
 
 stock_snapshot() {
@@ -30,6 +30,36 @@ reserved_by_lot() {
     | .items | map({lotCode, reserved}) | sort_by(.lotCode)
   ' "$1"
 }
+
+# SAT-0: receipt adds physical stock and is projected through RabbitMQ.
+stock_snapshot "$sat_tmp/inventory"
+receipt_body=$(jq -ce '.items[] | select(.lotCode == "L-C") | {sku, location, lotCode, expiresOn, quantity: 10}' "$sat_tmp/inventory")
+previous_physical=$(jq -er '.items[] | select(.lotCode == "L-C") | .physical' "$sat_tmp/inventory")
+for expected in 201 200; do
+  code=$(curl -sS -o "$sat_tmp/receipt" -w '%{http_code}' -X POST \
+    -H "X-Api-Key: $OPS_KEY" -H "Idempotency-Key: $KEY-receive" -H 'Content-Type: application/json' \
+    -d "$receipt_body" "$BASE_URL/api/v1/inventory/receipts")
+  expect "SAT-0 recepcion => $expected" "$expected" "$code"
+  receipt_id=$(jq -er '.receiptId | strings | select(length > 0)' "$sat_tmp/receipt")
+  if [[ "$expected" == 201 ]]; then
+    first_receipt_id=$receipt_id
+  else
+    expect "SAT-0 mismo ID al repetir recepcion" "$first_receipt_id" "$receipt_id"
+  fi
+done
+stock_snapshot "$sat_tmp/inventory"
+expect "SAT-0 stock fisico aumenta una vez" "$((previous_physical + 10))" \
+  "$(jq -er '.items[] | select(.lotCode == "L-C") | .physical' "$sat_tmp/inventory")"
+seen=0
+for i in $(seq 1 15); do
+  if curl -fsS -H "X-Api-Key: $OPS_KEY" "$BASE_URL/api/v1/dashboard/inventory" \
+    | jq -e --arg id "$receipt_id" 'any(.stockReceipts[]; .receiptId == $id and .sku == "SKU-1001" and .quantity == 10)' >/dev/null; then
+    seen=1
+    break
+  fi
+  sleep 1
+done
+expect "SAT-0 dashboard recibio evento de stock" 1 "$seen"
 
 # SAT-1 consulta de stock (US-01)
 stock_snapshot "$sat_tmp/inventory"
@@ -60,11 +90,18 @@ body='{"sku":"SKU-1001","location":"BOD-UIO","quantity":35,"destination":"PEDIDO
 code=$(curl -s -o "$sat_tmp/created" -w '%{http_code}' -X POST -H "X-Api-Key: $FULFILLMENT_KEY" \
        -H "Idempotency-Key: $KEY" -H 'Content-Type: application/json' -d "$body" "$BASE_URL/api/v1/reservations")
 expect "SAT-3 POST reservations => 201" 201 "$code"
+jq -e '[.lines[] | {lotCode, quantity}] == [{"lotCode":"L-B","quantity":30},{"lotCode":"L-A","quantity":5}]' \
+  "$sat_tmp/created" >/dev/null || fail "SAT-3 FEFO" "L-B:30, L-A:5" "asignacion distinta"
+pass "SAT-3 FEFO excluye el lote vencido y distribuye 35 unidades"
 
 # SAT-4 repetir la misma peticion => 200 y misma reserva (US-02 idempotencia)
 stock_snapshot "$sat_tmp/before"
 before=$(reserved_by_lot "$sat_tmp/before") \
   || fail "SAT-4 saldo antes del replay" "lotes y saldos validos" "respuesta incoherente"
+initial_reserved=$(jq -er '[.items[].reserved] | add' "$sat_tmp/inventory")
+reserved_after_create=$(jq -er '[.items[].reserved] | add' "$sat_tmp/before")
+expect "SAT-3 actualizacion de stock reservado" 35 "$((reserved_after_create - initial_reserved))"
+available_after_create=$(jq -er '[.items[].available] | add' "$sat_tmp/before")
 code=$(curl -s -D "$sat_tmp/headers" -o "$sat_tmp/replay" -w '%{http_code}' -X POST -H "X-Api-Key: $FULFILLMENT_KEY" \
        -H "Idempotency-Key: $KEY" -H 'Content-Type: application/json' -d "$body" "$BASE_URL/api/v1/reservations")
 expect "SAT-4a replay => 200" 200 "$code"
@@ -81,27 +118,39 @@ after=$(reserved_by_lot "$sat_tmp/after") \
 expect "SAT-4d stock reservado por lote sin cambios" "$before" "$after"
 
 # SAT-5 stock insuficiente => 409 con problem+json
-code=$(curl -s -o /tmp/sat_409.json -w '%{http_code}' -X POST -H "X-Api-Key: $FULFILLMENT_KEY" \
+code=$(curl -s -o "$sat_tmp/insufficient" -w '%{http_code}' -X POST -H "X-Api-Key: $FULFILLMENT_KEY" \
        -H "Idempotency-Key: $KEY-big" -H 'Content-Type: application/json' \
        -d '{"sku":"SKU-1001","location":"BOD-UIO","quantity":99999,"destination":"X"}' "$BASE_URL/api/v1/reservations")
 expect "SAT-5 stock insuficiente => 409" 409 "$code"
-expect "SAT-5b code INSUFFICIENT_STOCK" INSUFFICIENT_STOCK "$(jq -r .code /tmp/sat_409.json)"
+expect "SAT-5b code INSUFFICIENT_STOCK" INSUFFICIENT_STOCK "$(jq -r .code "$sat_tmp/insufficient")"
+stock_snapshot "$sat_tmp/after"
+expect "SAT-5c saldo intacto" "$before" "$(reserved_by_lot "$sat_tmp/after")"
 
 # SAT-6 dashboard actualizado por el consumidor (consistencia eventual: reintentar hasta 15 s)
 ok=0
 for i in $(seq 1 15); do
-  n=$(curl -s -H "X-Api-Key: $OPS_KEY" "$BASE_URL/api/v1/dashboard/inventory" | jq '[.items[] | select(.sku=="SKU-1001")] | length')
-  [ "$n" = "1" ] && ok=1 && break
+  if curl -fsS -H "X-Api-Key: $OPS_KEY" "$BASE_URL/api/v1/dashboard/inventory" \
+    | jq -e --arg id "$created_id" --argjson available "$available_after_create" 'any(.items[];
+        .sku == "SKU-1001" and .lastReservationId == $id and .lastStatus == "CONFIRMED"
+        and .destination == "PEDIDO-SAT" and .inventoryFulfillmentMilestone == "STOCK_RESERVED"
+        and .orderId == $id and .orderInventoryStatus == "STOCK_RESERVED"
+        and .availableNow == $available
+        and (.lastUpdatedAt | type == "string" and length > 0)
+        and (.dataAgeMs | type == "number" and . >= 0)
+        and (.processingDelayMs | type == "number" and . >= 0 and . <= 15000)
+        and .stale == false)' >/dev/null; then
+    ok=1
+    break
+  fi
   sleep 1
 done
-[ "$ok" = 1 ] && pass "SAT-6 dashboard refleja SKU-1001 con lastUpdatedAt" || fail "SAT-6 dashboard" "fila SKU-1001" "ausente"
+[ "$ok" = 1 ] && pass "SAT-6 dashboard refleja reserva vigente y demora" || fail "SAT-6 dashboard" "reserva de esta corrida en <= 15 s" "ausente o incoherente"
 
 # SAT-7 reposicion (US-03): SKU-2002 tiene 25 u. y punto de reorden 20; reservar 10 lo deja en 15 (< 20).
-# 201 en la primera corrida; 409 si corridas previas ya agotaron el stock semilla (la sugerencia sigue abierta).
 code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "X-Api-Key: $FULFILLMENT_KEY" -H "Idempotency-Key: $KEY-s2" \
        -H 'Content-Type: application/json' -d '{"sku":"SKU-2002","location":"BOD-UIO","quantity":10,"destination":"PEDIDO-SAT"}' \
        "$BASE_URL/api/v1/reservations")
-case "$code" in 201|409) pass "SAT-7a reserva SKU-2002 => $code";; *) fail "SAT-7a" "201|409" "$code";; esac
+expect "SAT-7a nueva reserva SKU-2002" 201 "$code"
 sid=""
 for i in $(seq 1 15); do
   sid=$(curl -s -H "X-Api-Key: $OPS_KEY" "$BASE_URL/api/v1/replenishment/suggestions?status=OPEN&sku=SKU-2002" | jq -r '.[0].id // empty')

@@ -3,6 +3,8 @@ package ec.usfq.smartinventory.web;
 import ec.usfq.smartinventory.application.ApiException;
 import ec.usfq.smartinventory.domain.InsufficientStockException;
 import jakarta.validation.ConstraintViolationException;
+import java.sql.SQLException;
+import java.sql.SQLTransientConnectionException;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -13,7 +15,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.jdbc.CannotGetJdbcConnectionException;
+import org.springframework.transaction.TransactionSystemException;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
@@ -80,6 +85,30 @@ public class GlobalExceptionHandler {
                 .body(problems.body(503, "DEPENDENCY_UNAVAILABLE", "Temporary failure; retry later", null));
     }
 
+    @ExceptionHandler(TransactionSystemException.class)
+    ResponseEntity<Map<String, Object>> transactionFailed(TransactionSystemException ex) {
+        if (isDatabaseConnectionFailure(ex) || isDatabaseConnectionFailure(ex.getApplicationException())) {
+            return dependencyDown(ex);
+        }
+        return unexpected(ex);
+    }
+
+    @ExceptionHandler(CannotCreateTransactionException.class)
+    ResponseEntity<Map<String, Object>> transactionCouldNotStart(CannotCreateTransactionException ex) {
+        return isDatabaseConnectionFailure(ex) ? dependencyDown(ex) : unexpected(ex);
+    }
+
+    private static boolean isDatabaseConnectionFailure(Throwable failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof DataAccessResourceFailureException || cause instanceof SQLTransientConnectionException
+                    || cause instanceof SQLException sql && sql.getSQLState() != null
+                    && sql.getSQLState().startsWith("08")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Una ruta no existente no es una falla del servidor. */
     @ExceptionHandler({NoHandlerFoundException.class, NoResourceFoundException.class})
     ResponseEntity<Map<String, Object>> notFound(Exception ex) {
@@ -103,6 +132,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     ResponseEntity<Map<String, Object>> unsupportedMediaType(HttpMediaTypeNotSupportedException ex) {
         return respond(415, "UNSUPPORTED_MEDIA_TYPE", "Unsupported request Content-Type", null);
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
+    ResponseEntity<Void> notAcceptable() {
+        return ResponseEntity.status(406).build();
     }
 
     @ExceptionHandler(Exception.class)

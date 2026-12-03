@@ -1,0 +1,10 @@
+{
+  "reference": "smart-inventory-final-lab:verified",
+  "indexDigest": "sha256:3efc9e75e2a2153b878ab3830795d7c0f6e1eb438d849fcbba7e81f588e7f589",
+  "manifestDigest": "sha256:bc768da42ec1ebcead2f95acfc877b20175f1438e4810ac853dba5490eab18df",
+  "configDigest": "sha256:25f29514e9afc4009bab3428800b50b2f472617d06c45d798711b5fd4f987be3",
+  "archiveSha256": "E85629A4C55A64A50F66BE3A0AD1CEA657009FCA9878230F0B283BD5EEA201FA",
+  "trivyHasRepoDigestsBefore": false,
+  "trivyHasRepoDigestsAfter": false,
+  "user": "app"
+}

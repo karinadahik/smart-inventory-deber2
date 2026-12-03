@@ -16,6 +16,24 @@
 
 ## Preguntas que conviene preparar
 
+### Recorrido actualizado del candidato local (11:30)
+
+Antes de la defensa, preparar una base descartable con V9000 según [el guion SAT](sat.md#preparación-del-laboratorio). Usar credenciales de laboratorio y confirmar salud. En una base nueva, ejecutar una vez `bash scripts/sat.sh`. El script recibe stock y consume unidades, así que solo debe ejecutarse en el laboratorio. Para repetir toda la verificación aislada, usar `./scripts/verify-release-lab.ps1 -Image smart-inventory-final-lab:verified`.
+
+| Tiempo | Pantalla y explicación |
+|---|---|
+| 0:00–0:50 | README y backlog. Mostrar la arquitectura en capas y los límites de inventario y pedido. |
+| 0:50–2:05 | Swagger y SAT-0/1. Recibir stock, repetir con la misma clave y consultar saldos. |
+| 2:05–3:30 | SAT-3/4/5 y el IT de concurrencia. Explicar cómo FEFO excluye vencidos y cómo se evita reservar dos veces. |
+| 3:30–4:40 | SAT-6/7/8. Mostrar sugerencia y dashboard. Separar el estado de reserva del estado de inventario del pedido. |
+| 4:40–6:10 | RabbitMQ, Outbox y runbook. Usar el registro de SAT-9 y el IT de DLQ para mostrar caída, reintentos, replay y reconciliación. |
+| 6:10–7:25 | OpenAPI y Maven. Enseñar el contrato de recepción, pruebas y alcance de JaCoCo. |
+| 7:25–8:45 | CI histórica y política del candidato. Mostrar staging, DAST y el estado del gate de imagen. |
+| 8:45–10:00 | Jaeger, métricas Prometheus y Alertmanager. Seguir la recepción y diferenciar alertas reales y sintéticas. |
+| 10:00–11:30 | Mostrar el antes y después del rollback, el p95 de la carga controlada y la decisión del ADR 0004. |
+
+Si falla la demo en vivo, seguir el mismo orden con [el índice de evidencias](evidencias-finales/INDICE.md) y los registros originales. La demo alternativa usa el SAT, las trazas y el rollback ya observados.
+
 - ¿Por qué Outbox evita perder un evento entre commit y publicación? ¿Por qué aún puede haber duplicados?
 - ¿Por qué FEFO usa bloqueo pesimista? ¿Cómo se verifica la no sobreasignación?
 - ¿Por qué GitHub Actions y no Jenkins/Argo CD en este laboratorio?

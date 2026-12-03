@@ -22,7 +22,7 @@ groups:
         labels: { severity: page }
         annotations: { summary: "Mensajes en DLQ: inspeccionar antes de re-procesar" }
       - alert: ConsumerQueueAging
-        expr: rabbitmq_detailed_queue_messages_ready{queue=~"dashboard.q|replenishment.q"} > 500
+        expr: (time() - rabbitmq_detailed_queue_head_message_timestamp{queue=~"dashboard[.]q|replenishment[.]q"} > 60) and (rabbitmq_detailed_queue_head_message_timestamp > 0) and (rabbitmq_detailed_queue_messages_ready > 0)
         for: 5m
         labels: { severity: warn }
-        annotations: { summary: "Cola acumulada: el consumidor no da abasto" }
+        annotations: { summary: "El mensaje al frente de la cola supera 60 s" }

@@ -1,10 +1,16 @@
 package ec.usfq.smartinventory.messaging;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import ec.usfq.smartinventory.config.RabbitConfig;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
 import java.util.Map;
+import java.util.Date;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import org.springframework.amqp.rabbit.connection.CorrelationData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -28,11 +34,16 @@ public class OutboxPublisher {
     private final JdbcTemplate jdbc;
     private final RabbitTemplate rabbit;
     private final TransactionTemplate tx;
+    private final OutboxTracing tracing;
+    private final ObjectMapper mapper;
 
-    public OutboxPublisher(JdbcTemplate jdbc, RabbitTemplate rabbit, TransactionTemplate tx, MeterRegistry metrics) {
+    public OutboxPublisher(JdbcTemplate jdbc, RabbitTemplate rabbit, TransactionTemplate tx, MeterRegistry metrics,
+                           OutboxTracing tracing, ObjectMapper mapper) {
         this.jdbc = jdbc;
         this.rabbit = rabbit;
         this.tx = tx;
+        this.tracing = tracing;
+        this.mapper = mapper;
         Gauge.builder("smartinventory.outbox.pending", this, OutboxPublisher::pendingCount)
                 .description("Eventos en outbox sin publicar").register(metrics);
     }
@@ -46,33 +57,51 @@ public class OutboxPublisher {
     public void publishPending() {
         tx.executeWithoutResult(status -> {
             List<Map<String, Object>> rows = jdbc.queryForList("""
-                    select id, routing_key, payload::text as payload, correlation_id
+                    select id, routing_key, payload::text as payload, correlation_id,
+                           trace_context::text as trace_context, occurred_at
                     from outbox where published_at is null
                     order by occurred_at limit 50 for update skip locked""");
             for (Map<String, Object> row : rows) {
                 try {
-                    publish(row);
+                    Map<String, String> headers = mapper.readValue((String) row.get("trace_context"), new TypeReference<>() { });
+                    tracing.publish(headers, () -> publish(row));
                     jdbc.update("update outbox set published_at = now() where id = ?", row.get("id"));
+                } catch (UnroutedEventException e) {
+                    log.warn("outbox event {} remains pending: {}", row.get("id"), e.getMessage());
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
                 } catch (Exception e) {
                     log.warn("outbox publish failed for event {}; will retry on next poll", row.get("id"), e);
-                    return;   // conserva el orden: no se adelantan eventos posteriores
+                    return;
                 }
             }
         });
     }
 
-    private void publish(Map<String, Object> row) {
-        rabbit.invoke(ops -> {
-            ops.convertAndSend(RabbitConfig.EVENTS_EXCHANGE, (String) row.get("routing_key"),
+    private void publish(Map<String, Object> row) throws Exception {
+        var correlation = new CorrelationData(UUID.randomUUID().toString());
+        rabbit.convertAndSend(RabbitConfig.EVENTS_EXCHANGE, (String) row.get("routing_key"),
                     (Object) row.get("payload"), message -> {
                         var p = message.getMessageProperties();
                         p.setContentType("application/json");
                         p.setMessageId(String.valueOf(row.get("id")));
                         p.setCorrelationId((String) row.get("correlation_id"));
+                        p.setTimestamp(Date.from(((java.sql.Timestamp) row.get("occurred_at")).toInstant()));
                         return message;
-                    });
-            ops.waitForConfirmsOrDie(5_000);
-            return true;
-        });
+                    }, correlation);
+        var confirm = correlation.getFuture().get(5, TimeUnit.SECONDS);
+        if (!confirm.isAck()) {
+            throw new IllegalStateException("Broker rejected publication: " + confirm.getReason());
+        }
+        if (correlation.getReturned() != null) {
+            throw new UnroutedEventException(correlation.getReturned().getReplyText());
+        }
+    }
+
+    private static final class UnroutedEventException extends RuntimeException {
+        private UnroutedEventException(String message) {
+            super(message);
+        }
     }
 }

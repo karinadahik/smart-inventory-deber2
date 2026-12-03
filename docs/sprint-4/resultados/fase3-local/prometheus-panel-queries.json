@@ -1,0 +1,299 @@
+[
+  {
+    "panel": "Disponibilidad de servicios",
+    "expression": "up{job=~\"smart-inventory|rabbitmq\"}",
+    "response": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {
+            "metric": {
+              "__name__": "up",
+              "instance": "rabbitmq:15692",
+              "job": "rabbitmq"
+            },
+            "value": [
+              1796281230.952,
+              "1"
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "up",
+              "instance": "app:8080",
+              "job": "smart-inventory"
+            },
+            "value": [
+              1796281230.952,
+              "1"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "panel": "CPU Java (%)",
+    "expression": "process_cpu_usage{job=\"smart-inventory\"} * 100",
+    "response": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {
+            "metric": {
+              "instance": "app:8080",
+              "job": "smart-inventory"
+            },
+            "value": [
+              1796281231.205,
+              "0.07422986514907831"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "panel": "Solicitudes HTTP por segundo",
+    "expression": "sum(rate(http_server_requests_seconds_count{job=\"smart-inventory\"}[5m]))",
+    "response": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {
+            "metric": {},
+            "value": [
+              1796281231.409,
+              "0.17536583211775733"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "panel": "Memoria JVM (MB)",
+    "expression": "sum(jvm_memory_used_bytes{job=\"smart-inventory\",area=\"heap\"}) / 1024 / 1024",
+    "response": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {
+            "metric": {},
+            "value": [
+              1796281231.633,
+              "50.10829162597656"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "panel": "Errores 5xx y respuestas 429 por segundo",
+    "expression": "sum(rate(http_server_requests_seconds_count{status=~\"5..\"}[5m]))",
+    "response": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": []
+      }
+    }
+  },
+  {
+    "panel": "Errores 5xx y respuestas 429 por segundo",
+    "expression": "sum(rate(http_server_requests_seconds_count{status=\"429\"}[5m]))",
+    "response": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {
+            "metric": {},
+            "value": [
+              1796281232.005,
+              "0"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "panel": "Latencia HTTP p50 y p95 (s)",
+    "expression": "histogram_quantile(0.50, sum by (le) (rate(http_server_requests_seconds_bucket[5m])))",
+    "response": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {
+            "metric": {},
+            "value": [
+              1796281232.207,
+              "0.0037393411389642535"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "panel": "Latencia HTTP p50 y p95 (s)",
+    "expression": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket[5m])))",
+    "response": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {
+            "metric": {},
+            "value": [
+              1796281232.406,
+              "0.019578532812427035"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "panel": "Profundidad de colas y DLQ",
+    "expression": "rabbitmq_detailed_queue_messages{queue=~\"dashboard[.]q|replenishment[.]q|inventory[.]dlq\"}",
+    "response": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {
+            "metric": {
+              "__name__": "rabbitmq_detailed_queue_messages",
+              "instance": "rabbitmq:15692",
+              "job": "rabbitmq-detailed",
+              "queue": "replenishment.q",
+              "vhost": "/"
+            },
+            "value": [
+              1796281232.594,
+              "0"
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "rabbitmq_detailed_queue_messages",
+              "instance": "rabbitmq:15692",
+              "job": "rabbitmq-detailed",
+              "queue": "dashboard.q",
+              "vhost": "/"
+            },
+            "value": [
+              1796281232.594,
+              "0"
+            ]
+          },
+          {
+            "metric": {
+              "__name__": "rabbitmq_detailed_queue_messages",
+              "instance": "rabbitmq:15692",
+              "job": "rabbitmq-detailed",
+              "queue": "inventory.dlq",
+              "vhost": "/"
+            },
+            "value": [
+              1796281232.594,
+              "0"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "panel": "Edad del primer mensaje (s)",
+    "expression": "(time() - rabbitmq_detailed_queue_head_message_timestamp) and (rabbitmq_detailed_queue_head_message_timestamp > 0)",
+    "response": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {
+            "metric": {
+              "instance": "rabbitmq:15692",
+              "job": "rabbitmq-detailed",
+              "queue": "replenishment.integration.q",
+              "vhost": "/"
+            },
+            "value": [
+              1796281232.775,
+              "104.77500009536743"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "panel": "Fallos e intentos del consumidor",
+    "expression": "sum(increase(smartinventory_messaging_listener_failures_total[5m]))",
+    "response": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {
+            "metric": {},
+            "value": [
+              1796281232.986,
+              "0"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "panel": "Fallos e intentos del consumidor",
+    "expression": "sum(increase(smartinventory_dashboard_processing_failures_total[5m]))",
+    "response": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {
+            "metric": {},
+            "value": [
+              1796281233.177,
+              "0"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "panel": "Retraso medio del dashboard (s)",
+    "expression": "rate(smartinventory_dashboard_processing_delay_seconds_sum[5m]) / rate(smartinventory_dashboard_processing_delay_seconds_count[5m])",
+    "response": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {
+            "metric": {
+              "instance": "app:8080",
+              "job": "smart-inventory"
+            },
+            "value": [
+              1796281233.388,
+              "NaN"
+            ]
+          }
+        ]
+      }
+    }
+  }
+]

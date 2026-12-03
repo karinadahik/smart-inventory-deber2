@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["eventId", "eventType", "schemaVersion", "occurredAt", "correlationId", "producer", "payload"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "const": "inventory.stock-received" },
+    "schemaVersion": { "const": 1 },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "correlationId": { "type": "string" },
+    "producer": { "const": "smart-inventory" },
+    "payload": {
+      "type": "object",
+      "required": ["receiptId", "sku", "quantity"],
+      "properties": {
+        "receiptId": { "type": "string", "format": "uuid" },
+        "sku": { "type": "string" },
+        "quantity": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

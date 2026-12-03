@@ -88,6 +88,36 @@ class RateLimiterComparisonTest {
     }
 
     @Test
+    void measuresFalseBlocksWithSeparateLegitimateAndAbusiveClients() {
+        measureTraffic("token-bucket", true, 25, 90);
+        measureTraffic("fixed-window", false, 0, 90);
+    }
+
+    private static void measureTraffic(String strategy, boolean tokenBucket, int expectedFalseBlocks, int expectedAbuseBlocks) {
+        var clock = new MutableClock(900);
+        RateLimiter limiter = tokenBucket ? new TokenBucketLimiter(5, 5, clock)
+                : new FixedWindowLimiter(5, Duration.ofSeconds(1), clock);
+        int legitimateAccepted = 0;
+        int abusiveAccepted = 0;
+        for (int second = 0; second < 10; second++) {
+            if (second % 2 == 0) {
+                legitimateAccepted += burst(limiter, "legitimate", 5);
+            }
+            abusiveAccepted += burst(limiter, "abusivo", 14);
+            clock.advance(100);
+            if (second % 2 == 0) {
+                legitimateAccepted += burst(limiter, "legitimate", 5);
+            }
+            clock.advance(900);
+        }
+        int falseBlocks = 50 - legitimateAccepted;
+        int abuseBlocks = 140 - abusiveAccepted;
+        System.out.printf("%s legitimate blocked %d/50, abusive blocked %d/140%n", strategy, falseBlocks, abuseBlocks);
+        assertEquals(expectedFalseBlocks, falseBlocks, strategy);
+        assertEquals(expectedAbuseBlocks, abuseBlocks, strategy);
+    }
+
+    @Test
     void remainingHeaderValueDecreases() {
         var limiter = new TokenBucketLimiter(3, 1.0, new MutableClock(0));
         assertEquals(2, limiter.tryAcquire("c").remaining());

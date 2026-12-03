@@ -60,6 +60,9 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
 
     static String requiredScope(String method, String path) {
         boolean get = "GET".equals(method);
+        if (path.startsWith("/api/v1/inventory/receipts") && "POST".equals(method)) {
+            return "inventory:receive";
+        }
         if (path.startsWith("/api/v1/inventory") || path.startsWith("/api/v1/dashboard")) {
             return get ? "inventory:read" : null;
         }

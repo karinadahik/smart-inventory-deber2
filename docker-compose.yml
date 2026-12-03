@@ -30,6 +30,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-inventory}
       RABBIT_HOST: rabbitmq
       RATE_LIMIT_STRATEGY: ${RATE_LIMIT_STRATEGY:-token-bucket}
+      SPRING_FLYWAY_LOCATIONS: ${SPRING_FLYWAY_LOCATIONS:-classpath:db/migration}
     ports: ["8080:8080"]
 
   prometheus:
@@ -41,5 +42,9 @@ services:
 
   grafana:
     image: grafana/grafana:11.2.0
+    volumes:
+      - ./ops/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./ops/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./docs/sprint-4/grafana:/var/lib/grafana/smart-inventory:ro
     ports: ["3000:3000"]
     depends_on: [prometheus]

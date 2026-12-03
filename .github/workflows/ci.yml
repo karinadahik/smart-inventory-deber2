@@ -24,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21', cache: maven }
       - name: Lint y formato Java (Checkstyle)
@@ -48,6 +49,10 @@ jobs:
       - uses: github/codeql-action/init@v3
         with: { languages: java-kotlin, build-mode: none }
       - uses: github/codeql-action/analyze@v3
+        with:
+          output: codeql-results
+      - name: Gate CodeQL high severity findings
+        run: jq -es -f scripts/codeql-gate.jq codeql-results/*.sarif
 
   sca:                                # Gate 3b: dependencias vulnerables (falla con HIGH/CRITICAL)
     runs-on: ubuntu-latest
@@ -58,7 +63,7 @@ jobs:
           scan-type: fs
           scan-ref: .
           severity: HIGH,CRITICAL
-          ignore-unfixed: true
+          ignore-unfixed: false
           exit-code: '1'
           # Excepciones aceptadas con justificacion: .trivyignore (CVE, motivo, responsable, fecha)
 
@@ -68,44 +73,69 @@ jobs:
     permissions: { contents: read, packages: write }
     outputs:
       tag: ${{ steps.meta.outputs.tag }}
+      digest: ${{ steps.image.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
       - id: meta
         run: echo "tag=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"     # nunca :latest como identificador
       - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request'
         with: { registry: ghcr.io, username: '${{ github.actor }}', password: '${{ secrets.GITHUB_TOKEN }}' }
       - uses: docker/build-push-action@v6
+        id: image
         with:
           context: .
           push: ${{ github.event_name != 'pull_request' }}
           load: ${{ github.event_name == 'pull_request' }}
           tags: ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
       - name: Verify VEX assumptions
         run: |
           set -euo pipefail
           if grep -RInE 'XsltView|XsltViewResolver|SseEmitter|ServerSentEvent|TEXT_EVENT_STREAM|text/event-stream|ModelAndView|ViewResolver|ViewController|WebMvcConfigurer|Rendering|Fragments|@Controller\b' src/main/java src/main/resources; then
             echo "::error::Reevaluar VEX: se detectaron funcionalidades MVC o SSE"
             exit 1
+          else
+            status=$?
+            if [[ "$status" != 1 ]]; then
+              echo "::error::La comprobación VEX no pudo inspeccionar las fuentes"
+              exit "$status"
+            fi
           fi
           echo "OK: comprobacion estatica de condiciones VEX"
 
       - name: Image scan
         uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1
         with:
-          image-ref: ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }}
+          image-ref: ${{ github.event_name == 'pull_request' && format('{0}:{1}', env.IMAGE, steps.meta.outputs.tag) || format('{0}@{1}', env.IMAGE, steps.image.outputs.digest) }}
           trivy-config: trivy-image.yaml
           severity: CRITICAL
-          ignore-unfixed: true
+          ignore-unfixed: false
           exit-code: '1'
       - name: SBOM (CycloneDX)
         uses: anchore/sbom-action@v0
         with:
-          image: ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }}
+          image: ${{ github.event_name == 'pull_request' && format('{0}:{1}', env.IMAGE, steps.meta.outputs.tag) || format('{0}@{1}', env.IMAGE, steps.image.outputs.digest) }}
           artifact-name: sbom-${{ steps.meta.outputs.tag }}.cdx.json
           format: cyclonedx-json
+      - name: Save the scanned PR image
+        if: github.event_name == 'pull_request'
+        env:
+          CANDIDATE: ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }}
+        run: |
+          docker image inspect --format '{{.Id}}' "$CANDIDATE" > candidate.id
+          docker image save "$CANDIDATE" -o candidate.tar
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: scanned-pr-image
+          path: |
+            candidate.id
+            candidate.tar
+          if-no-files-found: error
 
   deploy-staging:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -114,7 +144,7 @@ jobs:
       contents: read
       packages: read
     env:
-      STAGING_IMAGE: ghcr.io/${{ github.repository }}:${{ needs.package.outputs.tag }}
+      STAGING_IMAGE: ghcr.io/${{ github.repository }}@${{ needs.package.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
       - name: Login to GHCR
@@ -124,6 +154,9 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Deploy temporary staging
+        id: started
+        run: bash scripts/ci-staging-secrets.sh
+      - name: Start the candidate
         run: bash scripts/ci-staging-up.sh
       - name: Smoke test
         run: |
@@ -133,7 +166,7 @@ jobs:
           echo "Una consulta sin credenciales debe devolver 401: $code"
           test "$code" = "401"
       - name: Save staging logs
-        if: always()
+        if: always() && steps.started.outcome == 'success'
         run: |
           docker compose -f docker-compose.yml -f docker-compose.ci.yml \
             logs --no-color --tail=150 > staging.log || true
@@ -143,13 +176,13 @@ jobs:
           name: staging-smoke-logs
           path: staging.log
       - name: Clean temporary staging
-        if: always()
+        if: always() && steps.started.outcome == 'success'
         run: |
           docker compose -f docker-compose.yml -f docker-compose.ci.yml \
             down -v --remove-orphans
 
   dast-sat:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     needs: [package, deploy-staging]
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -158,7 +191,7 @@ jobs:
       contents: read
       packages: read
     env:
-      STAGING_IMAGE: ghcr.io/${{ github.repository }}:${{ needs.package.outputs.tag }}
+      STAGING_IMAGE: ghcr.io/${{ github.repository }}@${{ needs.package.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
       - name: Login to GHCR
@@ -167,6 +200,9 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Generate ephemeral staging credentials
+        id: started
+        run: bash scripts/ci-staging-secrets.sh
       - name: Start isolated SAT environment
         run: bash scripts/ci-staging-up.sh
       - name: SAT end-to-end
@@ -181,7 +217,7 @@ jobs:
             -v "${PWD}/zap-reports:/zap/wrk:rw" \
             ghcr.io/zaproxy/zaproxy:stable zap-api-scan.py \
             -t http://127.0.0.1:8080/v3/api-docs \
-            -f openapi -S -I -s \
+            -f openapi -S -s \
             -r baseline.html -J baseline.json
       - name: Upload ZAP reports
         if: always()
@@ -191,7 +227,7 @@ jobs:
           path: zap-reports/
           if-no-files-found: warn
       - name: Save SAT environment logs
-        if: always()
+        if: always() && steps.started.outcome == 'success'
         run: |
           docker compose -f docker-compose.yml -f docker-compose.ci.yml \
             logs --no-color --tail=150 > sat-environment.log || true
@@ -201,25 +237,31 @@ jobs:
           name: sat-environment-logs
           path: sat-environment.log
       - name: Clean SAT environment
-        if: always()
+        if: always() && steps.started.outcome == 'success'
         run: |
           docker compose -f docker-compose.yml -f docker-compose.ci.yml \
             down -v --remove-orphans
 
   release:                            # Gate 7: tag semver + changelog + evidencia
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: package
+    needs: [package, deploy-staging, dast-sat]
     runs-on: ubuntu-latest
     environment: production-approval  # aprobacion manual configurada en el entorno
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
+      - name: Validate release tag and immutable reference
+        env:
+          CANDIDATE_DIGEST: ${{ needs.package.outputs.digest }}
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([+-][A-Za-z0-9.-]+)?$ ]]
+          [[ "$CANDIDATE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
       - uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           body: |
-            Imagen: `${{ env.IMAGE }}:${{ needs.package.outputs.tag }}`
-            Contrato: tag `api-v1.x` | Evidencia: artefactos `test-reports`, `sbom-*`, `dast-report`
+            Imagen validada: `${{ env.IMAGE }}@${{ needs.package.outputs.digest }}`
+            Commit: `${{ github.sha }}` | Evidencia: `test-reports`, `sbom-*`, `zap-baseline-reports`
 
   pr-staging-validation:
     name: PR staging, SAT and DAST
@@ -229,25 +271,23 @@ jobs:
     timeout-minutes: 35
     permissions:
       contents: read
+    env:
+      STAGING_IMAGE: ghcr.io/${{ github.repository }}:${{ needs.package.outputs.tag }}
+      STAGING_LOCAL_IMAGE: 'true'
     steps:
       - uses: actions/checkout@v4
-
-      - name: Start temporary environment
-        run: docker compose up -d --build postgres rabbitmq app
-
-      - name: Wait for application health
+      - uses: actions/download-artifact@v4
+        with:
+          name: scanned-pr-image
+      - name: Load the scanned artifact
         run: |
-          for i in $(seq 1 60); do
-            echo "Health check attempt $i/60"
-            if curl -fsS --max-time 5 \
-              http://127.0.0.1:8080/actuator/health; then
-              echo "PASS: application healthy"
-              exit 0
-            fi
-            sleep 5
-          done
-          docker compose logs --no-color --tail=120 app
-          exit 1
+          docker image load -i candidate.tar
+          test "$(docker image inspect --format '{{.Id}}' "$STAGING_IMAGE")" = "$(cat candidate.id)"
+      - name: Generate ephemeral staging credentials
+        id: started
+        run: bash scripts/ci-staging-secrets.sh
+      - name: Start temporary environment
+        run: bash scripts/ci-staging-up.sh
 
       - name: SAT end-to-end
         run: bash scripts/sat.sh
@@ -263,13 +303,13 @@ jobs:
             ghcr.io/zaproxy/zaproxy:stable \
             zap-api-scan.py \
             -t http://127.0.0.1:8080/v3/api-docs \
-            -f openapi -S -I -s \
+            -f openapi -S -s \
             -r pr-dast.html -J pr-dast.json
 
       - name: Save container logs
-        if: always()
+        if: always() && steps.started.outcome == 'success'
         run: |
-          docker compose logs --no-color --tail=150 \
+          docker compose -f docker-compose.yml -f docker-compose.ci.yml logs --no-color --tail=150 \
             > pr-staging.log || true
 
       - name: Upload validation reports
@@ -283,5 +323,15 @@ jobs:
           if-no-files-found: warn
 
       - name: Clean temporary environment
-        if: always()
-        run: docker compose down -v --remove-orphans
+        if: always() && steps.started.outcome == 'success'
+        run: docker compose -f docker-compose.yml -f docker-compose.ci.yml down -v --remove-orphans
+
+  pipeline-failure:
+    if: failure()
+    needs: [secrets-scan, build-test, sast, sca, package, deploy-staging, dast-sat, pr-staging-validation, release]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record a pipeline failure in GitHub
+        run: |
+          echo "::error title=PipelineFailure::At least one required job failed. Review the failing job before promotion."
+          printf '## PipelineFailure\n\nReview failed jobs and stop promotion. Run: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"

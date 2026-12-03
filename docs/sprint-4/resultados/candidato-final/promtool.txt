@@ -1,0 +1,2 @@
+Unit Testing:  /etc/prometheus/alerts.test.yml
+  SUCCESS

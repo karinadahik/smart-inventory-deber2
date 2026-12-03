@@ -43,7 +43,7 @@ public class ReplenishmentConsumer {
     }
 
     @RabbitListener(queues = RabbitConfig.REPLENISHMENT_Q)
-    @Transactional
+    @Transactional(timeoutString = "${app.messaging.transaction-timeout-seconds:5}")
     public void onMessage(Message message) throws IOException {
         EventEnvelope e = mapper.readValue(new String(message.getBody(), StandardCharsets.UTF_8), EventEnvelope.class);
         MDC.put("requestId", e.correlationId());

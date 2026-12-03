@@ -1,0 +1,155 @@
+
+         /\      Grafana   /‾‾/
+    /\  /  \     |\  __   /  /
+   /  \/    \    | |/ /  /   ‾‾\
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/
+
+     execution: local
+        script: /lab/reserve.js
+        output: -
+
+     scenarios: (100.00%) 2 scenarios, 2 max VUs, 1m11s max duration (incl. graceful stop):
+              * queries: 30 iterations shared among 1 VUs (maxDuration: 20s, exec: query, gracefulStop: 30s)
+              * commands: 30 iterations shared among 1 VUs (maxDuration: 20s, exec: reserve, startTime: 21s, gracefulStop: 30s)
+
+
+running (0m01.0s), 1/2 VUs, 4 complete and 0 interrupted iterations
+queries    [  13% ] 1 VUs    01.0s/20s  04/30 shared iters
+commands • [   0% ] waiting  20.0s
+
+running (0m02.0s), 1/2 VUs, 9 complete and 0 interrupted iterations
+queries    [  30% ] 1 VUs    02.0s/20s  09/30 shared iters
+commands • [   0% ] waiting  19.0s
+
+running (0m03.0s), 1/2 VUs, 14 complete and 0 interrupted iterations
+queries    [  47% ] 1 VUs    03.0s/20s  14/30 shared iters
+commands • [   0% ] waiting  18.0s
+
+running (0m04.0s), 1/2 VUs, 18 complete and 0 interrupted iterations
+queries    [  60% ] 1 VUs    04.0s/20s  18/30 shared iters
+commands • [   0% ] waiting  17.0s
+
+running (0m05.0s), 1/2 VUs, 23 complete and 0 interrupted iterations
+queries    [  77% ] 1 VUs    05.0s/20s  23/30 shared iters
+commands • [   0% ] waiting  16.0s
+
+running (0m06.0s), 1/2 VUs, 28 complete and 0 interrupted iterations
+queries    [  93% ] 1 VUs    06.0s/20s  28/30 shared iters
+commands • [   0% ] waiting  15.0s
+
+running (0m07.0s), 0/2 VUs, 30 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs    06.3s/20s  30/30 shared iters
+commands • [   0% ] waiting  14.0s
+
+running (0m08.0s), 0/2 VUs, 30 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs    06.3s/20s  30/30 shared iters
+commands • [   0% ] waiting  13.0s
+
+running (0m09.0s), 0/2 VUs, 30 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs    06.3s/20s  30/30 shared iters
+commands • [   0% ] waiting  12.0s
+
+running (0m10.0s), 0/2 VUs, 30 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs    06.3s/20s  30/30 shared iters
+commands • [   0% ] waiting  11.0s
+
+running (0m11.0s), 0/2 VUs, 30 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs    06.3s/20s  30/30 shared iters
+commands • [   0% ] waiting  10.0s
+
+running (0m12.0s), 0/2 VUs, 30 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs    06.3s/20s  30/30 shared iters
+commands • [   0% ] waiting  09.0s
+
+running (0m13.0s), 0/2 VUs, 30 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs    06.3s/20s  30/30 shared iters
+commands • [   0% ] waiting  08.0s
+
+running (0m14.0s), 0/2 VUs, 30 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs    06.3s/20s  30/30 shared iters
+commands • [   0% ] waiting  07.0s
+
+running (0m15.0s), 0/2 VUs, 30 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs    06.3s/20s  30/30 shared iters
+commands • [   0% ] waiting  06.0s
+
+running (0m16.0s), 0/2 VUs, 30 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs    06.3s/20s  30/30 shared iters
+commands • [   0% ] waiting  05.0s
+
+running (0m17.0s), 0/2 VUs, 30 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs    06.3s/20s  30/30 shared iters
+commands • [   0% ] waiting  04.0s
+
+running (0m18.0s), 0/2 VUs, 30 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs    06.3s/20s  30/30 shared iters
+commands • [   0% ] waiting  03.0s
+
+running (0m19.0s), 0/2 VUs, 30 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs    06.3s/20s  30/30 shared iters
+commands • [   0% ] waiting  02.0s
+
+running (0m20.0s), 0/2 VUs, 30 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs    06.3s/20s  30/30 shared iters
+commands • [   0% ] waiting  01.0s
+
+running (0m21.0s), 0/2 VUs, 30 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs    06.3s/20s  30/30 shared iters
+commands • [   0% ] waiting  00.0s
+
+running (0m22.0s), 1/2 VUs, 34 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs  06.3s/20s  30/30 shared iters
+commands   [  13% ] 1 VUs  01.0s/20s  04/30 shared iters
+
+running (0m23.0s), 1/2 VUs, 38 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs  06.3s/20s  30/30 shared iters
+commands   [  27% ] 1 VUs  02.0s/20s  08/30 shared iters
+
+running (0m24.0s), 1/2 VUs, 42 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs  06.3s/20s  30/30 shared iters
+commands   [  40% ] 1 VUs  03.0s/20s  12/30 shared iters
+
+running (0m25.0s), 1/2 VUs, 47 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs  06.3s/20s  30/30 shared iters
+commands   [  57% ] 1 VUs  04.0s/20s  17/30 shared iters
+
+running (0m26.0s), 1/2 VUs, 51 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs  06.3s/20s  30/30 shared iters
+commands   [  70% ] 1 VUs  05.0s/20s  21/30 shared iters
+
+running (0m27.0s), 1/2 VUs, 56 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs  06.3s/20s  30/30 shared iters
+commands   [  87% ] 1 VUs  06.0s/20s  26/30 shared iters
+
+     ✓ query returned 200
+     ✓ reservation returned 201
+
+     checks.........................: 100.00% 60 out of 60
+     ✓ { operation:query }..........: 100.00% 30 out of 30
+     ✓ { operation:reserve }........: 100.00% 30 out of 30
+     data_received..................: 41 kB   1.5 kB/s
+     data_sent......................: 15 kB   523 B/s
+     http_req_blocked...............: med=9.12µs   p(95)=19.55µs max=968.14µs
+     http_req_connecting............: med=0s       p(95)=0s      max=298.34µs
+     http_req_duration..............: med=12.55ms  p(95)=31.98ms max=108.58ms
+       { expected_response:true }...: med=12.55ms  p(95)=31.98ms max=108.58ms
+     http_req_failed................: 0.00%   0 out of 60
+     http_req_receiving.............: med=767.55µs p(95)=1.4ms   max=2.81ms
+     http_req_sending...............: med=34.64µs  p(95)=73µs    max=114.39µs
+     http_req_tls_handshaking.......: med=0s       p(95)=0s      max=0s
+     http_req_waiting...............: med=11.39ms  p(95)=31.19ms max=105.65ms
+     http_reqs......................: 60      2.157578/s
+   ✓ inventory_200_count............: 30      1.078789/s
+   ✓ inventory_200_ms...............: med=9.45ms   p(95)=11.88ms max=12.67ms
+     iteration_duration.............: med=213.21ms p(95)=233ms   max=309.93ms
+     iterations.....................: 60      2.157578/s
+   ✓ reservation_201_count..........: 30      1.078789/s
+   ✓ reservation_201_ms.............: med=21.3ms   p(95)=37.91ms max=108.58ms
+     vus............................: 1       min=0        max=1
+     vus_max........................: 2       min=2        max=2
+
+
+running (0m27.8s), 0/2 VUs, 60 complete and 0 interrupted iterations
+queries  ✓ [ 100% ] 1 VUs  06.3s/20s  30/30 shared iters
+commands ✓ [ 100% ] 1 VUs  06.8s/20s  30/30 shared iters

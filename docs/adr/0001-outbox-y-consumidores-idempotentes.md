@@ -11,3 +11,9 @@
 **Costos.** Latencia de hasta `poll-ms` (500 ms); tabla `outbox` que crece (requiere purga de filas publicadas); consumo duplicado posible (mitigado).
 
 **Prueba del beneficio.** `ReservationFlowIT.reservationWritesOutboxInTheSameTransaction` y `rejectedReservationRollsBackEverything`; SAT-9 (broker caído).
+
+## Límites de arquitectura
+
+Los controladores HTTP y listeners RabbitMQ actúan como adaptadores de entrada. Los casos de uso coordinan la unidad de trabajo con transacciones Spring. La persistencia usa `JdbcTemplate` directamente, de modo que el acceso a datos queda integrado en los casos de uso y listeners y no requiere una capa Repository adicional. Esto conserva explícitos los bloqueos, la atomicidad de Outbox y el acceso al saldo. El costo es el acoplamiento de esas clases a JDBC. Por ese motivo, la arquitectura se describe como capas con adaptadores de entrada, con una separación hexagonal parcial.
+
+Las interfaces pequeñas de asignación, reposición y rate limiting mantienen ISP y permiten sustituir estrategias sin cambiar los casos de uso. Las pruebas de las dos estrategias de rate limiting y de FEFO respaldan la sustitución en el alcance probado. La inversión de dependencias aplica a las políticas de dominio. Las pruebas de integración con PostgreSQL y RabbitMQ verifican los adaptadores y el límite transaccional, que permanecen compartidos. Se mantuvieron esas fronteras sin introducir interfaces de repositorio que duplicaran el acceso actual.

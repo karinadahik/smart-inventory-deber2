@@ -2,6 +2,13 @@
 
 **Última publicación:** [GitHub Releases/latest](https://github.com/karinadahik/smart-inventory-deber2/releases/latest). Las entradas numeradas describen cortes históricos y no se reescriben al publicar versiones posteriores.
 
+## Candidato local sin publicar
+
+- Recepción idempotente, pedido de inventario y proyección de recepción.
+- Reproceso DLQ y recuperación de dependencias verificados en contenedores descartables.
+- Artefacto identificado, rollback con base conservada, trazas y gates de seguridad.
+- La publicación permanece pendiente del resultado del gate de imagen y de la revisión autorizada del candidato.
+
 ## Actualización documental posterior a v1.0.2
 
 - PR [#11](https://github.com/karinadahik/smart-inventory-deber2/pull/11): SAT-9 PASS con evidencia de recuperación de RabbitMQ y Outbox.
