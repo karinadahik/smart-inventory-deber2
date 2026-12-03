@@ -1,0 +1,29 @@
+name: Controlled pipeline notification
+on:
+  push:
+    branches: [feature/pipeline-alert-proof-20261203]
+permissions:
+  contents: read
+jobs:
+  controlled-failure:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo 'Controlled failure for verification in this isolated workflow.'
+          exit 1
+  verify-delivery:
+    needs: controlled-failure
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          bash scripts/ci-pipeline-failure.sh
+          cp "$GITHUB_STEP_SUMMARY" pipeline-failure-receipt.md
+      - name: Verify the run summary receipt
+        run: grep -Fq '## PipelineFailure' pipeline-failure-receipt.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: controlled-alert-receipt
+          path: pipeline-failure-receipt.md
+          if-no-files-found: error
