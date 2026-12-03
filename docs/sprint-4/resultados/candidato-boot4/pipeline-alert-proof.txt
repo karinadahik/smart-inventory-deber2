@@ -1,0 +1,8 @@
+Run: https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47205551821
+Rama aislada: feature/pipeline-alert-proof-20261203
+SHA: 5a44a1081830e1e766cd259ed8370e5e66567368
+Fallo controlado: failure
+Job de entrega: https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47205551821/job/144608647590
+Anotación recibida por GitHub: PipelineFailure
+Nivel: failure
+Comprobante: https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47205551821/artifacts/15775475004

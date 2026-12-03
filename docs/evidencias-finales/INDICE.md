@@ -56,6 +56,8 @@ Cierre del Sprint 4. Se comprobó en Actions que la ejecución **#38 / 471433566
 
 [GH17 · Protección activa de main](github/GH17_proteccion_main.jpg) · 3 de diciembre de 2026 · criterio 5.06. Muestra el ruleset activo y sus reglas de revisión y checks. [Ruleset en GitHub](https://github.com/karinadahik/smart-inventory-deber2/rules/28676714).
 
+[GH20 · Verificación del digest GHCR](github/GH20_digest_ghcr.jpg) · 3 de diciembre de 2026 · criterio 5.09. Muestra el job aprobado y los pasos de comparación. El digest completo y los resultados por CVE constan en el [informe verificado](../sprint-4/resultados/candidato-boot4/trivy-ghcr.txt).
+
 ### Detalle pendiente de captura
 
 Guarda estas imágenes en `github/` cuando el resultado se pueda ver completo en tu sesión de GitHub. Usa el recorte de pantalla para dejar fuera datos de cuenta, valores de entorno, credenciales y cualquier otro dato privado.
@@ -70,7 +72,6 @@ Guarda estas imágenes en `github/` cuando el resultado se pueda ver completo en
 | `GH10_staging_health_detalle.png` | [Job de staging](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144388526914) → abre **Start temporary environment** y encuadra el arranque y los servicios saludables. |
 | `GH18_production_approval.png` | [Repositorio](https://github.com/karinadahik/smart-inventory-deber2) → Settings → Environments → `production-approval`. Si está activo, muestra revisores requeridos y restricciones de ramas o tags. El criterio 5.12 sigue sin evidencia. |
 | `GH19_revision_humana.png` | [Conversación del PR #15](https://github.com/karinadahik/smart-inventory-deber2/pull/15) → **Reviewers** y la revisión aprobada cuando exista. El criterio 5.07 sigue parcial. |
-| `GH20_digest_ghcr.png` | [Repositorio](https://github.com/karinadahik/smart-inventory-deber2) → Code → Packages → versión del candidato, si existe. Muestra referencia y digest OCI del registro. CI de PR no publicó la imagen; 5.09 y 5.10 conservan esa limitación. |
 | `GH21_notificaciones_fallos.png` | Settings personales de GitHub → Notifications → System → Actions. Si se habilitó, muestra la opción de fallos con los datos personales fuera del recorte. El criterio 6.11 requiere además evidencia de recepción. |
 
 Para el candidato local posterior al commit indicado arriba, usar el [guion actualizado](../DEMO_FINAL_10_12_MIN.md#recorrido-actualizado-del-candidato-local-1130) y la [auditoría final](../AUDITORIA_FINAL.md). Las capturas A, B y C y las diez imágenes históricas se conservan con el alcance original. El [índice del candidato final](../sprint-4/CANDIDATO_FINAL.md) identifica fecha, digest, comando, entorno, resultado y archivo de cada nueva evidencia. La [verificación de la fase anterior](../sprint-4/VERIFICACION_RELEASE_LOCAL.md) se conserva por separado.
@@ -86,3 +87,5 @@ Para el candidato local posterior al commit indicado arriba, usar el [guion actu
 | 8:10–8:55 | [Resultado k6](../sprint-4/resultados/ANALISIS_K6.md) | En la prueba ligera de lectura, el 95 % de respuestas tardó hasta 18,73 ms. La medición de reservas sigue pendiente. |
 | 8:55–10:10 | Jaeger → final de SAT-9 → [runbook](../runbook.md) | Mostrar el listado de trazas y explicar cómo se comprobó que los dos consumidores procesaron el evento cuando volvió RabbitMQ. |
 | 10:10–11:30 | [Captura A de la CI final](capturas/A_CI_final_6161a9f4.png) → commit de `main` | Mostrar el SHA, los checks aprobados y el alcance del ZIP entregado. |
+
+El cierre académico conserva 29 capturas y añade el [comprobante de alerta interna](../sprint-4/resultados/candidato-boot4/pipeline-alert-proof.txt) y la [verificación de calidad](../sprint-4/resultados/candidato-boot4/calidad-verificada.txt).

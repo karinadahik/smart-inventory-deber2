@@ -1,0 +1,153 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "query returned 200": {
+                    "fails": 0,
+                    "name": "query returned 200",
+                    "path": "::query returned 200",
+                    "id": "3ba3cce8d5f75cff125e57883c074588",
+                    "passes": 30
+                },
+                "reservation returned 201": {
+                    "name": "reservation returned 201",
+                    "path": "::reservation returned 201",
+                    "id": "6ceb5b6729c05403a175ffa08a699802",
+                    "passes": 30,
+                    "fails": 0
+                }
+            }
+    },
+    "metrics": {
+        "checks{operation:reserve}": {
+            "passes": 30,
+            "fails": 0,
+            "thresholds": {
+                "rate==1": false
+            },
+            "value": 1
+        },
+        "http_req_receiving": {
+            "med": 0.2053245,
+            "p(95)": 1.0442828,
+            "max": 1.526373
+        },
+        "iterations": {
+            "count": 60,
+            "rate": 2.155950617488296
+        },
+        "checks{operation:query}": {
+            "passes": 30,
+            "fails": 0,
+            "thresholds": {
+                "rate==1": false
+            },
+            "value": 1
+        },
+        "vus": {
+            "min": 0,
+            "max": 1,
+            "value": 1
+        },
+        "checks": {
+            "passes": 60,
+            "fails": 0,
+            "value": 1
+        },
+        "inventory_200_count": {
+            "count": 30,
+            "rate": 1.077975308744148,
+            "thresholds": {
+                "count==30": false
+            }
+        },
+        "reservation_201_ms": {
+            "max": 112.976214,
+            "med": 18.9278515,
+            "p(95)": 38.16889974999999,
+            "thresholds": {
+                "p(95)<400": false
+            }
+        },
+        "data_sent": {
+            "count": 14540,
+            "rate": 522.458699637997
+        },
+        "vus_max": {
+            "value": 2,
+            "min": 2,
+            "max": 2
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "p(95)": 0,
+            "max": 0
+        },
+        "http_req_sending": {
+            "med": 0.034097,
+            "p(95)": 0.0831308,
+            "max": 0.147086
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 13.4897475,
+            "p(95)": 35.45341225,
+            "max": 112.976214
+        },
+        "http_req_blocked": {
+            "med": 0.009096,
+            "p(95)": 0.018407499999999976,
+            "max": 0.782591
+        },
+        "reservation_201_count": {
+            "count": 30,
+            "rate": 1.077975308744148,
+            "thresholds": {
+                "count==30": false
+            }
+        },
+        "http_reqs": {
+            "rate": 2.155950617488296,
+            "count": 60
+        },
+        "http_req_waiting": {
+            "med": 13.107804,
+            "p(95)": 34.41157389999999,
+            "max": 111.36684
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 60,
+            "value": 0
+        },
+        "http_req_duration": {
+            "med": 13.4897475,
+            "p(95)": 35.45341225,
+            "max": 112.976214
+        },
+        "iteration_duration": {
+            "med": 215.202449,
+            "p(95)": 235.98207555,
+            "max": 314.700646
+        },
+        "data_received": {
+            "count": 40800,
+            "rate": 1466.046419892041
+        },
+        "http_req_connecting": {
+            "med": 0,
+            "p(95)": 0,
+            "max": 0.420773
+        },
+        "inventory_200_ms": {
+            "med": 9.558233999999999,
+            "p(95)": 12.06410695,
+            "max": 13.009715,
+            "thresholds": {
+                "p(95)<200": false
+            }
+        }
+    }
+}

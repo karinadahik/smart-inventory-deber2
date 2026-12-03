@@ -1,0 +1,3 @@
+Gitleaks 8.24.3: historial de la rama técnica hasta f7809a6, 24 commits, 686308 bytes y cero hallazgos.
+PMD CPD 7.14.0: Java de producción, 38 archivos, 100 tokens mínimos y 0 duplicaciones reportadas.
+Las conclusiones se limitan a los alcances escaneados.

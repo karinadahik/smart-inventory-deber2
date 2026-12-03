@@ -1,0 +1,6 @@
+Docker identity: sha256:cbe86dba4771fed6e0873b98986c9b21ac72bada74e5769ebd01a3a6aee63986
+without=0
+with=0
+without critical=0 ids=
+Spring MVC: 7.0.11
+with critical=0 ids=

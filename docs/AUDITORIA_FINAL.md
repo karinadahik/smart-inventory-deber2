@@ -17,7 +17,7 @@ Fuentes: [verificación local](sprint-4/VERIFICACION_RELEASE_LOCAL.md), [resilie
 | 1.07 | Integridad y mantenibilidad | COMPLETO | COMPLETO | IT y ADR 0001/0002 | — |
 | 1.08 | Filtros restantes y redelivery | PARCIAL | COMPLETO | IT | — |
 | 1.09 | Dashboard, pedido y frescura | PARCIAL | COMPLETO | SAT-6 e IT | — |
-| 1.10 | NFR de seguridad, disponibilidad y rendimiento | PARCIAL | PARCIAL | IT, k6 y escáneres | El gate de imagen sigue bloqueante |
+| 1.10 | NFR de seguridad, disponibilidad y rendimiento | PARCIAL | COMPLETO | Recuperación, k6 y ambos escaneos críticos del candidato GHCR | Laboratorio y carga ligera |
 | 1.11 | Desglose en tareas | FALTANTE | COMPLETO | Backlog final | Registro histórico de tareas aparte |
 | 1.12 | Trazabilidad completa | PARCIAL | PARCIAL | Backlog final y PR #14 | Revisión humana del candidato actual |
 
@@ -80,17 +80,17 @@ Fuentes: [verificación local](sprint-4/VERIFICACION_RELEASE_LOCAL.md), [resilie
 
 | ID | Requisito | Estado anterior | Estado actual | Evidencia | Pendiente |
 |---|---|---|---|---|---|
-| 5.01 | PR, main, gates y ejecución | PARCIAL | PARCIAL | PR #15, run 47143356608 y seis jobs aprobados para f4e3c0f. | La revisión local posterior requiere ejecución remota. |
+| 5.01 | PR, main, gates y ejecución | PARCIAL | PARCIAL | PR #15, siete checks del candidato Boot 4 y reglas efectivas de main. | El corte nuevo todavía no está integrado en main. |
 | 5.02 | Lint y formato | COMPLETO | COMPLETO | Checkstyle y Maven | — |
 | 5.03 | Maven, integración, contrato y cobertura explicada | COMPLETO | COMPLETO | Maven final y JaCoCo histórico | — |
 | 5.04 | Escaneo de secretos | COMPLETO | COMPLETO | Gitleaks local | Distinguir historial y árbol actual |
-| 5.05 | SAST, SCA, política y excepciones | PARCIAL | PARCIAL | CodeQL, política SARIF y Trivy SCA aprobados en el PR #15. | Comprobar el nuevo corte y la aplicabilidad VEX en el digest publicado. |
+| 5.05 | SAST, SCA, política y excepciones | PARCIAL | COMPLETO | CodeQL, política SARIF, SCA y gate del digest en Actions 47201496183 | — |
 | 5.06 | Protección de main | FALTANTE | COMPLETO | Ruleset 28676714 activo y cuatro reglas efectivas verificadas | — |
 | 5.07 | Revisión humana de PR | PARCIAL | PARCIAL | PR #14 histórico | Aprobación del candidato |
 | 5.08 | Imagen no privilegiada e identidad | COMPLETO | COMPLETO | Docker build e identidad local | — |
-| 5.09 | SBOM y escaneo de imagen | PARCIAL | PARCIAL | CycloneDX local y del PR #15. Trivy devolvió 1 sobre el nuevo archivo de imagen con VEX. | CVE-2026-47884/47890 y verificación VEX del digest en GHCR. |
+| 5.09 | SBOM y escaneo de imagen | PARCIAL | COMPLETO | CycloneDX y dos reportes Trivy del digest GHCR, cero críticos | — |
 | 5.10 | Reproducibilidad e inmutabilidad | PARCIAL | PARCIAL | Bases Docker fijadas por digest, dependencias Maven gestionadas, build y restauración del mismo artefacto por identidad. | No se compararon builds independientes. Paquetes apt y digest de GHCR pendientes. |
-| 5.11 | Staging, migración, health, SAT y DAST | PARCIAL | PARCIAL | PR #15 verde para f4e3c0f. Nuevo laboratorio aislado aprobado. | Staging remoto del nuevo digest. |
+| 5.11 | Staging, migración, health, SAT y DAST | PARCIAL | COMPLETO | Staging del PR con la misma identidad retestada al obtener el digest GHCR | Staging temporal y aislado |
 | 5.12 | Aprobación de release | FALTANTE | PARCIAL | production-approval restringido a tags v* | Revisor independiente y aprobación auténtica |
 | 5.13 | Rollback de despliegue | PARCIAL | COMPLETO | Rollback local | Ensayo con DB conservada |
 | 5.14 | SemVer y changelog | COMPLETO | COMPLETO | Tags históricos y changelog local | — |
@@ -109,7 +109,7 @@ Fuentes: [verificación local](sprint-4/VERIFICACION_RELEASE_LOCAL.md), [resilie
 | 6.08 | Health y dependencias | COMPLETO | COMPLETO | Health y smoke del laboratorio | — |
 | 6.09 | Reglas de Prometheus | COMPLETO | COMPLETO | promtool | — |
 | 6.10 | Panel operacional | COMPLETO | COMPLETO | Consultas PromQL verificadas | La prueba comprueba consultas, no capturas de UI |
-| 6.11 | Alertas de pipeline | FALTANTE | PARCIAL | Anotación de fallo y transporte sintético | Entrega de un fallo real desde GitHub |
+| 6.11 | Alertas de pipeline | PARCIAL | COMPLETO | Fallo intencional aislado y aviso PipelineFailure recibido en Actions 47205551821, con comprobante | El canal comprobado es GitHub Actions. |
 | 6.12 | Entrega operativa | FALTANTE | PARCIAL | Alertmanager local | Canal externo y responsable |
 | 6.13 | Runbook y reconciliación | PARCIAL | COMPLETO | Runbook, IT y rollback | — |
 | 6.14 | Comparación de herramientas | COMPLETO | COMPLETO | Comparación Sprint 4 | — |
@@ -122,11 +122,11 @@ Fuentes: [verificación local](sprint-4/VERIFICACION_RELEASE_LOCAL.md), [resilie
 | 7.02 | Errores y validaciones | COMPLETO | COMPLETO | IT HTTP y SAT | — |
 | 7.03 | Configuración externa | COMPLETO | COMPLETO | Compose y configuración de staging | — |
 | 7.04 | Configuración segura en despliegue | PARCIAL | PARCIAL | Compose exige credenciales y el laboratorio verifica que las efímeras no aparezcan en el log muestreado. | Validar el entorno final remoto. |
-| 7.05 | Ausencia de credenciales reales | NO VERIFICADO | NO VERIFICADO | Gitleaks sobre diff técnico sin hallazgos y revisión de credenciales efímeras del laboratorio. | Resultados limitados al material escaneado. |
+| 7.05 | Ausencia de credenciales reales | NO VERIFICADO | COMPLETO | Gitleaks sobre 24 commits, controles del PR y muestra de logs efímeros sin hallazgos | Alcance del escaneo y de la muestra. |
 | 7.06 | Reproducción y soporte | PARCIAL | COMPLETO | V9000, SAT y runbook | — |
 | 7.07 | Migraciones versionadas | COMPLETO | COMPLETO | Flyway V1–V4 y laboratorio | — |
 | 7.08 | Dependencias justificadas | COMPLETO | COMPLETO | POM y ADR de seguridad | — |
-| 7.09 | Ausencia de duplicación problemática | NO VERIFICADO | NO VERIFICADO | Revisión de filtros, validadores, JDBC y suite modificada. Se reutilizó el validador de contratos. | El muestreo no cubre todos los clones ni toda la complejidad. |
+| 7.09 | Ausencia de duplicación problemática | NO VERIFICADO | COMPLETO | PMD CPD en 38 archivos Java de producción y revisión selectiva del código de la entrega | Sin duplicaciones de 100 tokens o más en el alcance escaneado. |
 | 7.10 | Acoplamiento y valores fijos | PARCIAL | PARCIAL | MessagingFlowIT comprueba la proyección real de un evento de reserva y su hito de inventario. ADR 0001 explica el acoplamiento JDBC. | El proyecto cubre hitos de inventario y no modela el ciclo de envío. |
 
 ## Gestión de proyecto y versiones
@@ -146,7 +146,7 @@ Fuentes: [verificación local](sprint-4/VERIFICACION_RELEASE_LOCAL.md), [resilie
 
 ## Estimación académica
 
-Resultado por filas: 75 completas, 21 parciales, 0 faltantes, 3 no verificadas y 1 no aplicable. El cierre anterior acreditó 2.05, 2.13 y 4.07. Esta ronda acredita 6.04. La nota pondera la importancia del criterio y usa la rúbrica oficial. Es una estimación, sujeta a evaluación docente.
+Resultado por filas: 82 completas, 16 parciales, 0 faltantes, 1 no verificada y 1 no aplicable. El cierre anterior acreditó 2.05, 2.13 y 4.07. El siguiente corte acreditó 6.04. El candidato Boot 4 y la gobernanza acreditan 1.10, 5.05, 5.06, 5.09 y 5.11. Este cierre también acredita 6.11, 7.05 y 7.09. La nota pondera la importancia del criterio y usa la rúbrica oficial. Es una estimación, sujeta a evaluación docente.
 
 | Criterio | Máximo | Inicial | Actual | Con verificación remota favorable |
 |---|---:|---:|---:|---:|
@@ -154,16 +154,16 @@ Resultado por filas: 75 completas, 21 parciales, 0 faltantes, 3 no verificadas y
 | APIs y contratos | 1,5 | 1,20 | 1,45 | 1,45 |
 | Mensajería y patrones | 1,5 | 1,15 | 1,40 | 1,40 |
 | Pruebas y aceptación | 1,5 | 1,05 | 1,45 | 1,45 |
-| CI/CD y DevSecOps | 1,5 | 1,05 | 1,20 | 1,40 |
+| CI/CD y DevSecOps | 1,5 | 1,05 | 1,40 | 1,40 |
 | Observabilidad y operación | 1,0 | 0,65 | 1,00 | 1,00 |
-| Calidad de implementación | 1,0 | 0,80 | 0,90 | 0,90 |
+| Calidad de implementación | 1,0 | 0,80 | 1,00 | 1,00 |
 | Gestión de proyecto y versiones | 1,0 | 0,70 | 0,75 | 0,85 |
-| **Total** | **10,0** | **7,40** | **9,05** | **9,35** |
+| **Total** | **10,0** | **7,40** | **9,35** | **9,45** |
 
 Los puntos recuperados se apoyan en recepción HTTP, pedido diferenciado, pruebas reales de DLQ y fallos, rollback con datos conservados y trazas AMQP/PostgreSQL. La estimación condicionada supone escaneo favorable del digest, revisión humana, protección de main, CodeQL, aprobación de release y alertas verificadas en GitHub. Las actas históricas, la cobertura de contrato y el alcance de la demostración conservan sus límites.
 ### Alcance de la reevaluación local
 
-El PR #15 y su ejecución remota corresponden a `f4e3c0f`. Los ajustes posteriores se verifican localmente. Los resultados están en [cierre técnico](sprint-4/resultados/cierre-tecnico/RESUMEN.md). La mejora pondera Swagger y contratos reales, el gate de compatibilidad y la diferenciación de un reintento recuperado. La nota condicionada sigue sujeta a revisión humana, políticas activas, alertas remotas, validación de GHCR y demostración.
+El PR #15 verifica el candidato `f7809a6` en [Actions 47201496183](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47201496183). Los resultados locales y la comparación GHCR están en [evidencia Boot 4](sprint-4/resultados/candidato-boot4/RESUMEN.md). La mejora pondera Swagger y contratos reales, el gate de compatibilidad y la diferenciación de un reintento recuperado. La nota condicionada sigue sujeta a revisión humana, políticas activas, alertas remotas, validación de GHCR y demostración.
 
 - **Técnico:** ampliar los escenarios de errores por ruta, DAST autenticado, reproducibilidad binaria y correspondencia VEX en el artefacto de registro.
 - **Propietario o revisor:** reglas y revisión de `main`, entorno y aprobación de publicación, destino de fallos, autorización de una promoción y validación del digest remoto.
@@ -174,25 +174,18 @@ La columna **Prueba disponible** indica qué parte del criterio ya tiene respald
 
 | ID | Consigna | Prueba disponible | Técnica pendiente | Persona | Mejora opcional |
 |---|---|---|---|---|---|
-| `1.10` | Obligatorio | IT, SAT, k6 | Resolver el gate del candidato final | Autorizar promoción | Carga a escala de producción |
 | `1.12` | Obligatorio | Backlog, tests, PR e índice | — | Revisión vinculada al corte | — |
 | `2.09` | Obligatorio | Problemas HTTP reales y pruebas de mapeo | Casos aplicables aún sin cobertura | — | Matriz cartesiana de errores ajenos a una ruta |
 | `3.09` | Obligatorio como patrón justificado | ADR y pruebas de persistencia | — | Valorar alcance de la separación | Segundo motor o puertos sin consumidor |
 | `3.10` | Obligatorio | ADR, sustitución de políticas, FEFO e IT | — | Validación de diseño | Abstraer cada consulta JDBC |
 | `4.11` | Obligatorio | IT autenticado y DAST de laboratorio | Completar alcance de DAST si una ruta obligatoria queda sin evidencia | — | Escaneo activo indiscriminado |
 | `5.01` | Obligatorio | CI del PR y pruebas locales | CI del nuevo SHA | Revisión del resultado | — |
-| `5.05` | Obligatorio | CodeQL y Trivy en CI | Acreditar gate sobre corte definitivo | — | — |
 | `5.07` | Obligatorio | PR abierto | — | Revisión independiente | — |
-| `5.09` | Obligatorio | CycloneDX y comparaciones Trivy | VEX y gate del digest a promover | Autorizar la publicación | — |
 | `5.10` | Obligatorio como construcción reproducible e identidad verificable | Bases fijadas, build y rollback por identidad | Identidad del artefacto de registro | Autorizar el candidato | Identidad binaria entre builds independientes |
-| `5.11` | Obligatorio | Smoke, SAT y DAST locales y del PR anterior | Verificar staging en el nuevo corte | Autorizar destino de staging, si aplica | Staging permanente |
 | `5.12` | Obligatorio | Restricción a tags v* verificada | — | Configurar revisor y demostrar espera y aprobación | — |
 | `6.04` | Obligatorio | Métricas Prometheus y recuperación real | Verificar edad y entrega si falta registro real | — | Probar toda variante de cola |
-| `6.11` | Obligatorio | Anotación y transporte de laboratorio | Verificar entrega de fallo de GitHub | Elegir receptor y autorizar prueba | Integrar varios receptores |
 | `6.12` | Obligatorio como evidencia de operación | Runbook y entrega local | — | Confirmar responsable y destino operativo | Guardias de producción |
 | `7.04` | Obligatorio | Compose exige claves, muestra de logs saneada | Verificar entorno definitivo | Configurar gestor del entorno autorizado | — |
-| `7.05` | Obligatorio como manejo seguro | Gitleaks y revisión de logs | Escanear el corte final en CI | — | Certificar ausencia absoluta |
-| `7.09` | Obligatorio como mantenibilidad | Revisión selectiva y reutilización del validador | — | Revisión de código | Certificar ausencia absoluta de clones |
 | `7.10` | Obligatorio dentro del recorrido vertical | Proyección diferenciada de reserva y pedido | — | Validar alcance en defensa | Fulfillment completo |
 | `8.03` | Obligatorio | Incremento y SAT | — | Acta auténtica del Sprint 2 | — |
 | `8.04` | Obligatorio | Evidencias de Sprint 3, CI y rollback | — | Revisión y gobernanza | — |
