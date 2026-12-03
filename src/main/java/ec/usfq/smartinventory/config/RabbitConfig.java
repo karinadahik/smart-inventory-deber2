@@ -9,15 +9,21 @@ import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
 import org.springframework.amqp.core.TopicExchange;
-import org.springframework.boot.autoconfigure.amqp.RabbitProperties;
-import org.springframework.boot.autoconfigure.amqp.RabbitRetryTemplateCustomizer;
+import org.springframework.boot.amqp.autoconfigure.RabbitProperties;
+import org.springframework.amqp.AmqpRejectAndDontRequeueException;
+import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory;
+import org.springframework.amqp.rabbit.connection.ConnectionFactory;
+import org.springframework.aop.ProxyMethodInvocation;
+import org.aopalliance.intercept.MethodInterceptor;
+import org.springframework.boot.amqp.autoconfigure.SimpleRabbitListenerContainerFactoryConfigurer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.retry.RetryCallback;
-import org.springframework.retry.RetryContext;
-import org.springframework.retry.RetryListener;
-import org.springframework.retry.backoff.ExponentialRandomBackOffPolicy;
-import org.springframework.retry.policy.SimpleRetryPolicy;
+import org.springframework.core.retry.RetryException;
+import org.springframework.core.retry.RetryListener;
+import org.springframework.core.retry.RetryPolicy;
+import org.springframework.core.retry.RetryState;
+import org.springframework.core.retry.RetryTemplate;
+import org.springframework.core.retry.Retryable;
 
 /**
  * Topologia: exchange topic -> colas por consumidor -> DLX -> DLQ.
@@ -40,40 +46,54 @@ public class RabbitConfig {
     private static final long DLQ_RETENTION_MS = 7L * 24 * 3600 * 1000;
 
     @Bean
-    RabbitRetryTemplateCustomizer listenerRetry(RabbitProperties properties, MeterRegistry metrics) {
+    SimpleRabbitListenerContainerFactory rabbitListenerContainerFactory(
+            SimpleRabbitListenerContainerFactoryConfigurer configurer, ConnectionFactory connectionFactory,
+            RabbitProperties properties, MeterRegistry metrics) {
+        var factory = new SimpleRabbitListenerContainerFactory();
+        configurer.configure(factory, connectionFactory);
         var settings = properties.getListener().getSimple().getRetry();
-        return (target, template) -> {
-            if (target != RabbitRetryTemplateCustomizer.Target.LISTENER) {
-                return;
-            }
-            var backoff = new ExponentialRandomBackOffPolicy();
-            backoff.setInitialInterval(settings.getInitialInterval().toMillis());
-            backoff.setMultiplier(settings.getMultiplier());
-            backoff.setMaxInterval(settings.getMaxInterval().toMillis());
-            template.setBackOffPolicy(backoff);
-            template.setRetryPolicy(new SimpleRetryPolicy(settings.getMaxAttempts(),
-                    Map.of(JsonProcessingException.class, false, IllegalArgumentException.class, false), true, true));
-            var failures = metrics.counter("smartinventory.messaging.listener.failures");
-            var retries = metrics.counter("smartinventory.messaging.listener.retries");
-            template.registerListener(new RetryListener() {
-                @Override
-                public <T, E extends Throwable> void onSuccess(
-                        RetryContext context, RetryCallback<T, E> callback, T result) {
-                    if (context.getRetryCount() > 0) {
-                        retries.increment();
-                    }
-                }
+        if (settings.isEnabled()) {
+            factory.setAdviceChain(retryAdvice(listenerRetryPolicy(properties), metrics));
+        }
+        return factory;
+    }
 
-                @Override
-                public <T, E extends Throwable> void onError(
-                        RetryContext context, RetryCallback<T, E> callback, Throwable throwable) {
-                    failures.increment();
-                    // Spring Retry registers the failure in the context before calling onError.
-                    if (context.getRetryCount() > 1) {
-                        retries.increment();
+    RetryPolicy listenerRetryPolicy(RabbitProperties properties) {
+        var settings = properties.getListener().getSimple().getRetry();
+        return RetryPolicy.builder()
+                .maxRetries(settings.getMaxRetries())
+                .delay(settings.getInitialInterval())
+                .jitter(settings.getInitialInterval())
+                .multiplier(settings.getMultiplier())
+                .maxDelay(settings.getMaxInterval())
+                .excludes(JsonProcessingException.class, IllegalArgumentException.class)
+                .build();
+    }
+
+    private MethodInterceptor retryAdvice(RetryPolicy policy, MeterRegistry metrics) {
+        var failures = metrics.counter("smartinventory.messaging.listener.failures");
+        var retries = metrics.counter("smartinventory.messaging.listener.retries");
+        var template = new RetryTemplate(policy);
+        template.setRetryListener(new RetryListener() {
+            @Override
+            public void beforeRetry(RetryPolicy configuredPolicy, Retryable<?> operation, RetryState state) {
+                retries.increment();
+            }
+        });
+        return invocation -> {
+            var proxy = (ProxyMethodInvocation) invocation;
+            try {
+                return template.execute(() -> {
+                    try {
+                        return proxy.invocableClone().proceed();
+                    } catch (Throwable failure) {
+                        failures.increment();
+                        throw failure;
                     }
-                }
-            });
+                });
+            } catch (RetryException exhausted) {
+                throw new AmqpRejectAndDontRequeueException("Listener retry exhausted", exhausted.getCause());
+            }
         };
     }
 

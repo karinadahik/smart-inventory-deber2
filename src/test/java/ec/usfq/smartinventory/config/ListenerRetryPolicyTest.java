@@ -1,17 +1,12 @@
 package ec.usfq.smartinventory.config;
 
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.io.IOException;
 import java.time.Duration;
-import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.autoconfigure.amqp.RabbitProperties;
-import org.springframework.boot.autoconfigure.amqp.RabbitRetryTemplateCustomizer;
-import org.springframework.retry.backoff.ExponentialRandomBackOffPolicy;
-import org.springframework.retry.support.RetryTemplate;
-import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.boot.amqp.autoconfigure.RabbitProperties;
 
 class ListenerRetryPolicyTest {
 
@@ -22,19 +17,15 @@ class ListenerRetryPolicyTest {
         settings.setInitialInterval(Duration.ofSeconds(1));
         settings.setMultiplier(2);
         settings.setMaxInterval(Duration.ofSeconds(10));
-        var template = new RetryTemplate();
-        var metrics = new SimpleMeterRegistry();
-        new RabbitConfig().listenerRetry(properties, metrics)
-                .customize(RabbitRetryTemplateCustomizer.Target.LISTENER, template);
-        metrics.close();
-        var policy = assertInstanceOf(ExponentialRandomBackOffPolicy.class,
-                ReflectionTestUtils.getField(template, "backOffPolicy"));
-        var waits = new ArrayList<Long>();
-        policy.setSleeper(waits::add);
-        var context = policy.start(null);
-        policy.backOff(context);
-        policy.backOff(context);
-        assertTrue(waits.get(0) >= 1000 && waits.get(0) < 2000);
-        assertTrue(waits.get(1) >= 2000 && waits.get(1) < 4000);
+        settings.setMaxRetries(2);
+        var policy = new RabbitConfig().listenerRetryPolicy(properties);
+        var backoff = policy.getBackOff().start();
+        long first = backoff.nextBackOff();
+        long second = backoff.nextBackOff();
+        assertTrue(first >= 1000 && first <= 2000);
+        assertTrue(second >= 1000 && second <= 4000);
+        assertTrue(backoff.nextBackOff() < 0);
+        assertTrue(policy.shouldRetry(new IOException("transient")));
+        assertFalse(policy.shouldRetry(new IllegalStateException(new IllegalArgumentException("invalid"))));
     }
 }

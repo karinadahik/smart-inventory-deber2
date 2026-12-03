@@ -23,3 +23,9 @@ El PURL de dependencia es `pkg:maven/org.springframework/spring-webmvc@6.2.19`. 
 Si el repositorio decide actualizar a Boot 4.0.10, revisar primero el BOM completo. El POM fija Tomcat 10.1 y springdoc 2.x. La migración requiere alinear Tomcat 11, Servlet 6.1 y una versión de springdoc compatible con Boot 4, además de verificar la transición de Jackson, los módulos de Actuator y las versiones gestionadas de Spring AMQP, JDBC, Flyway, Micrometer y OTLP. Mantener Java 21. La aceptación exige comparar el OpenAPI servido, ejecutar Maven y Checkstyle, repetir Testcontainers con PostgreSQL y RabbitMQ, validar SAT, DAST y rollback, y generar un SBOM y un escaneo crítico nuevos para el digest resultante. La migración requiere autorización.
 
 La comparación en el daemon local usó la referencia del repositorio canónico y comprobó la misma identidad de imagen. El escáner mantuvo ambos CVE activos sin VEX, con el documento versionado y con un documento de ensayo que fijó el digest exacto. El resultado no acredita la aplicabilidad del VEX para un artefacto publicado en GHCR. [Comparación reproducida](../sprint-4/resultados/cierre-tecnico/trivy-vex-comparacion.txt).
+
+## Migración autorizada
+
+Se conservó el corte `38fb856` en la rama local de respaldo antes de actualizar a Spring Boot 4.0.10 y Spring Framework 7.0.11. El BOM gestiona Tomcat. Flyway y OpenTelemetry usan los módulos de Boot 4. Se conserva Jackson 2 en la frontera HTTP para mantener los payloads existentes. El listener usa el retry de Spring Framework y conserva dos reintentos, jitter, rechazo a DLQ y métricas de fallos y reintentos.
+
+`mvn clean verify` aprobó 46 pruebas, incluidas las de contrato, persistencia, recuperación y mensajería. El workflow publica únicamente el candidato con origen en la rama autorizada del PR #15 tras sus gates y staging. Compara la identidad local con la imagen obtenida por digest del registro, y escanea ese digest con y sin VEX antes de acreditar el candidato.

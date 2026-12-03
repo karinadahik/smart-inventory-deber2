@@ -27,12 +27,13 @@ import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.rabbit.connection.CorrelationData;
-import org.springframework.boot.autoconfigure.amqp.RabbitProperties;
-import org.springframework.boot.test.autoconfigure.actuate.observability.AutoConfigureObservability;
+import org.springframework.boot.amqp.autoconfigure.RabbitProperties;
+import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -42,13 +43,15 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
+@AutoConfigureTestRestTemplate
 @Testcontainers
-@AutoConfigureObservability
+@AutoConfigureMetrics
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {"spring.flyway.locations=classpath:db/migration,classpath:db/lab",
@@ -58,11 +61,12 @@ import org.testcontainers.utility.DockerImageName;
 class MessagingFlowIT {
 
     @Container
-    static final PostgreSQLContainer<?> DATABASE = new PostgreSQLContainer<>("postgres:16");
+    static final PostgreSQLContainer DATABASE = new PostgreSQLContainer("postgres:16");
 
     @Container
     static final GenericContainer<?> BROKER =
-            new GenericContainer<>(DockerImageName.parse("rabbitmq:3.13-management")).withExposedPorts(5672);
+            new GenericContainer<>(DockerImageName.parse("rabbitmq:3.13-management")).withExposedPorts(5672)
+                    .waitingFor(Wait.forLogMessage(".*Server startup complete.*\\n", 1));
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {

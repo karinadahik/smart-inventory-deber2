@@ -54,6 +54,8 @@ Cierre del Sprint 4. Se comprobó en Actions que la ejecución **#38 / 471433566
 
 [Verificación del cierre local posterior al PR](../sprint-4/resultados/cierre-tecnico/RESUMEN.md). Incluye los reportes nuevos de SAT, ZAP, Prometheus, rollback y k6 vinculados al digest local.
 
+[GH17 · Protección activa de main](github/GH17_proteccion_main.jpg) · 3 de diciembre de 2026 · criterio 5.06. Muestra el ruleset activo y sus reglas de revisión y checks. [Ruleset en GitHub](https://github.com/karinadahik/smart-inventory-deber2/rules/28676714).
+
 ### Detalle pendiente de captura
 
 Guarda estas imágenes en `github/` cuando el resultado se pueda ver completo en tu sesión de GitHub. Usa el recorte de pantalla para dejar fuera datos de cuenta, valores de entorno, credenciales y cualquier otro dato privado.
@@ -66,7 +68,6 @@ Guarda estas imágenes en `github/` cuando el resultado se pueda ver completo en
 | `GH07_sca_trivy_detalle.png` | [sca](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144384589693) → abre el paso Trivy y muestra su resumen. |
 | `GH08_image_scan_vex_detalle.png` | [package](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144386409116) → abre **Verify VEX assumptions** e **Image scan**. Muestra la decisión del gate y el aviso de supresiones, con su alcance. |
 | `GH10_staging_health_detalle.png` | [Job de staging](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144388526914) → abre **Start temporary environment** y encuadra el arranque y los servicios saludables. |
-| `GH17_proteccion_main.png` | [Repositorio](https://github.com/karinadahik/smart-inventory-deber2) → Settings → Rules → Rulesets. Si existe, muestra la regla activa para `main`, revisión y checks requeridos. El criterio 5.06 sigue sin evidencia en esta recopilación. |
 | `GH18_production_approval.png` | [Repositorio](https://github.com/karinadahik/smart-inventory-deber2) → Settings → Environments → `production-approval`. Si está activo, muestra revisores requeridos y restricciones de ramas o tags. El criterio 5.12 sigue sin evidencia. |
 | `GH19_revision_humana.png` | [Conversación del PR #15](https://github.com/karinadahik/smart-inventory-deber2/pull/15) → **Reviewers** y la revisión aprobada cuando exista. El criterio 5.07 sigue parcial. |
 | `GH20_digest_ghcr.png` | [Repositorio](https://github.com/karinadahik/smart-inventory-deber2) → Code → Packages → versión del candidato, si existe. Muestra referencia y digest OCI del registro. CI de PR no publicó la imagen; 5.09 y 5.10 conservan esa limitación. |

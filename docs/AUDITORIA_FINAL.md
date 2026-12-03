@@ -85,13 +85,13 @@ Fuentes: [verificación local](sprint-4/VERIFICACION_RELEASE_LOCAL.md), [resilie
 | 5.03 | Maven, integración, contrato y cobertura explicada | COMPLETO | COMPLETO | Maven final y JaCoCo histórico | — |
 | 5.04 | Escaneo de secretos | COMPLETO | COMPLETO | Gitleaks local | Distinguir historial y árbol actual |
 | 5.05 | SAST, SCA, política y excepciones | PARCIAL | PARCIAL | CodeQL, política SARIF y Trivy SCA aprobados en el PR #15. | Comprobar el nuevo corte y la aplicabilidad VEX en el digest publicado. |
-| 5.06 | Protección de main | FALTANTE | FALTANTE | Política y pasos | Activar reglas en GitHub |
+| 5.06 | Protección de main | FALTANTE | COMPLETO | Ruleset 28676714 activo y cuatro reglas efectivas verificadas | — |
 | 5.07 | Revisión humana de PR | PARCIAL | PARCIAL | PR #14 histórico | Aprobación del candidato |
 | 5.08 | Imagen no privilegiada e identidad | COMPLETO | COMPLETO | Docker build e identidad local | — |
 | 5.09 | SBOM y escaneo de imagen | PARCIAL | PARCIAL | CycloneDX local y del PR #15. Trivy devolvió 1 sobre el nuevo archivo de imagen con VEX. | CVE-2026-47884/47890 y verificación VEX del digest en GHCR. |
 | 5.10 | Reproducibilidad e inmutabilidad | PARCIAL | PARCIAL | Bases Docker fijadas por digest, dependencias Maven gestionadas, build y restauración del mismo artefacto por identidad. | No se compararon builds independientes. Paquetes apt y digest de GHCR pendientes. |
 | 5.11 | Staging, migración, health, SAT y DAST | PARCIAL | PARCIAL | PR #15 verde para f4e3c0f. Nuevo laboratorio aislado aprobado. | Staging remoto del nuevo digest. |
-| 5.12 | Aprobación de release | FALTANTE | FALTANTE | production-approval declarada | Configurar revisores |
+| 5.12 | Aprobación de release | FALTANTE | PARCIAL | production-approval restringido a tags v* | Revisor independiente y aprobación auténtica |
 | 5.13 | Rollback de despliegue | PARCIAL | COMPLETO | Rollback local | Ensayo con DB conservada |
 | 5.14 | SemVer y changelog | COMPLETO | COMPLETO | Tags históricos y changelog local | — |
 
@@ -146,7 +146,7 @@ Fuentes: [verificación local](sprint-4/VERIFICACION_RELEASE_LOCAL.md), [resilie
 
 ## Estimación académica
 
-Resultado por filas: 74 completas, 20 parciales, 2 faltantes, 3 no verificadas y 1 no aplicable. El cierre anterior acreditó 2.05, 2.13 y 4.07. Esta ronda acredita 6.04. La nota pondera la importancia del criterio y usa la rúbrica oficial. Es una estimación, sujeta a evaluación docente.
+Resultado por filas: 75 completas, 21 parciales, 0 faltantes, 3 no verificadas y 1 no aplicable. El cierre anterior acreditó 2.05, 2.13 y 4.07. Esta ronda acredita 6.04. La nota pondera la importancia del criterio y usa la rúbrica oficial. Es una estimación, sujeta a evaluación docente.
 
 | Criterio | Máximo | Inicial | Actual | Con verificación remota favorable |
 |---|---:|---:|---:|---:|
@@ -154,11 +154,11 @@ Resultado por filas: 74 completas, 20 parciales, 2 faltantes, 3 no verificadas y
 | APIs y contratos | 1,5 | 1,20 | 1,45 | 1,45 |
 | Mensajería y patrones | 1,5 | 1,15 | 1,40 | 1,40 |
 | Pruebas y aceptación | 1,5 | 1,05 | 1,45 | 1,45 |
-| CI/CD y DevSecOps | 1,5 | 1,05 | 1,10 | 1,40 |
+| CI/CD y DevSecOps | 1,5 | 1,05 | 1,20 | 1,40 |
 | Observabilidad y operación | 1,0 | 0,65 | 1,00 | 1,00 |
 | Calidad de implementación | 1,0 | 0,80 | 0,90 | 0,90 |
 | Gestión de proyecto y versiones | 1,0 | 0,70 | 0,75 | 0,85 |
-| **Total** | **10,0** | **7,40** | **8,95** | **9,35** |
+| **Total** | **10,0** | **7,40** | **9,05** | **9,35** |
 
 Los puntos recuperados se apoyan en recepción HTTP, pedido diferenciado, pruebas reales de DLQ y fallos, rollback con datos conservados y trazas AMQP/PostgreSQL. La estimación condicionada supone escaneo favorable del digest, revisión humana, protección de main, CodeQL, aprobación de release y alertas verificadas en GitHub. Las actas históricas, la cobertura de contrato y el alcance de la demostración conservan sus límites.
 ### Alcance de la reevaluación local
@@ -182,12 +182,11 @@ La columna **Prueba disponible** indica qué parte del criterio ya tiene respald
 | `4.11` | Obligatorio | IT autenticado y DAST de laboratorio | Completar alcance de DAST si una ruta obligatoria queda sin evidencia | — | Escaneo activo indiscriminado |
 | `5.01` | Obligatorio | CI del PR y pruebas locales | CI del nuevo SHA | Revisión del resultado | — |
 | `5.05` | Obligatorio | CodeQL y Trivy en CI | Acreditar gate sobre corte definitivo | — | — |
-| `5.06` | Obligatorio | Política escrita | — | Activar y comprobar Ruleset o protección de main | — |
 | `5.07` | Obligatorio | PR abierto | — | Revisión independiente | — |
 | `5.09` | Obligatorio | CycloneDX y comparaciones Trivy | VEX y gate del digest a promover | Autorizar la publicación | — |
 | `5.10` | Obligatorio como construcción reproducible e identidad verificable | Bases fijadas, build y rollback por identidad | Identidad del artefacto de registro | Autorizar el candidato | Identidad binaria entre builds independientes |
 | `5.11` | Obligatorio | Smoke, SAT y DAST locales y del PR anterior | Verificar staging en el nuevo corte | Autorizar destino de staging, si aplica | Staging permanente |
-| `5.12` | Obligatorio | Entorno declarado en workflow | — | Configurar revisor y demostrar espera y aprobación | — |
+| `5.12` | Obligatorio | Restricción a tags v* verificada | — | Configurar revisor y demostrar espera y aprobación | — |
 | `6.04` | Obligatorio | Métricas Prometheus y recuperación real | Verificar edad y entrega si falta registro real | — | Probar toda variante de cola |
 | `6.11` | Obligatorio | Anotación y transporte de laboratorio | Verificar entrega de fallo de GitHub | Elegir receptor y autorizar prueba | Integrar varios receptores |
 | `6.12` | Obligatorio como evidencia de operación | Runbook y entrega local | — | Confirmar responsable y destino operativo | Guardias de producción |

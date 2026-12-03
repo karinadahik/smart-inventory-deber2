@@ -1,5 +1,11 @@
 # CI del PR y configuración pendiente
 
+## Estado verificado
+
+- El [ruleset 28676714](https://github.com/karinadahik/smart-inventory-deber2/rules/28676714) está activo para `main`. La API de reglas efectivas devolvió bloqueo de borrado, bloqueo de force push, exigencia de PR y checks. El PR requiere una aprobación independiente, descarta aprobaciones obsoletas, exige resolver conversaciones y exige rama actualizada. La lista de bypass está vacía.
+- `production-approval` admite únicamente tags `v*`. GitHub no mostró colaboradores directos independientes. La aprobación obligatoria y la verificación de autoaprobación y bypass quedan pendientes hasta que haya un revisor autorizado.
+- El job `pipeline-failure` registra el fallo dentro del repositorio mediante una anotación y un resumen de Actions. La recepción de una notificación personal o institucional requiere evidencia adicional y una persona autorizada.
+
 ## Selección de archivos
 
 Versionar el código, pruebas, migraciones V3/V4 y V9000 de laboratorio, contratos, Docker Compose, workflow, scripts, reglas de observabilidad, documentos, evidencias sanitizadas de `docs/sprint-4/resultados/` y paquete local de `docs/evidencias-finales/`. Excluir `target/`, imágenes exportadas, cachés, credenciales, archivos de entorno y registros sin sanitizar. Los 13 PNG y el índice local son evidencia de defensa y deben conservarse.

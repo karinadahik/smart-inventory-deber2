@@ -326,9 +326,85 @@ jobs:
         if: always() && steps.started.outcome == 'success'
         run: docker compose -f docker-compose.yml -f docker-compose.ci.yml down -v --remove-orphans
 
+  candidate-registry:
+    name: Verify GHCR candidate
+    if: github.event_name == 'pull_request' && github.event.number == 15 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/final-compliance-smart-inventory'
+    needs: [package, pr-staging-validation]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      ref: ${{ steps.registry.outputs.ref }}
+    env:
+      STAGING_IMAGE: ghcr.io/${{ github.repository }}:${{ needs.package.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: scanned-pr-image
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish the staging-tested candidate by identity
+        id: registry
+        run: |
+          set -euo pipefail
+          docker image load -i candidate.tar
+          test "$(docker image inspect --format '{{.Id}}' "$STAGING_IMAGE")" = "$(cat candidate.id)"
+          docker push "$STAGING_IMAGE" | tee push.log
+          digest="$(sed -nE 's/^[^ ]+: digest: (sha256:[[:xdigit:]]{64}) size: .*/\1/p' push.log)"
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          ref="${STAGING_IMAGE%:*}@$digest"
+          docker pull "$ref"
+          test "$(docker image inspect --format '{{.Id}}' "$ref")" = "$(cat candidate.id)"
+          printf 'ref=%s\n' "$ref" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$ref" > candidate-registry.txt
+      - name: Scan registry digest without VEX
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1
+        with:
+          image-ref: ${{ steps.registry.outputs.ref }}
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: false
+          exit-code: '0'
+          format: json
+          output: registry-without-vex.json
+        env:
+          TRIVY_IMAGE_SRC: remote
+          TRIVY_LIST_ALL_PKGS: 'true'
+      - name: Scan registry digest with the versioned policy
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1
+        with:
+          image-ref: ${{ steps.registry.outputs.ref }}
+          trivy-config: trivy-image.yaml
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: false
+          exit-code: '1'
+          format: json
+          output: registry-with-vex.json
+        env:
+          TRIVY_IMAGE_SRC: remote
+      - name: Require both CVEs absent without VEX
+        run: |
+          jq -e 'any(.Results[]?.Packages[]?; .Name == "org.springframework:spring-webmvc" and (.Version | startswith("7.")))' registry-without-vex.json
+          jq -e 'all(.Results[]?.Vulnerabilities[]?; .VulnerabilityID != "CVE-2026-47884" and .VulnerabilityID != "CVE-2026-47890")' registry-without-vex.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-registry-evidence
+          path: |
+            candidate.id
+            candidate-registry.txt
+            registry-without-vex.json
+            registry-with-vex.json
+
   pipeline-failure:
     if: failure()
-    needs: [secrets-scan, build-test, sast, sca, package, deploy-staging, dast-sat, pr-staging-validation, release]
+    needs: [secrets-scan, build-test, sast, sca, package, deploy-staging, dast-sat, pr-staging-validation, candidate-registry, release]
     runs-on: ubuntu-latest
     steps:
       - name: Record a pipeline failure in GitHub

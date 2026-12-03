@@ -61,7 +61,7 @@ class HttpErrorMappingTest {
     @Test
     void missingStaticOrApiResourceMapsTo404ProblemJson() {
         var response = advice().notFound(
-                new NoResourceFoundException(HttpMethod.GET, "api/v1/inventory/noexiste"));
+                new NoResourceFoundException(HttpMethod.GET, "api/v1/inventory/noexiste", "/api/v1/inventory/noexiste"));
         assertEquals(404, response.getStatusCode().value());
         assertNotNull(response.getBody());
         assertEquals("NOT_FOUND", response.getBody().get("code"));

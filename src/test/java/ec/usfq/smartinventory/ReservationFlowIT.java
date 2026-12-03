@@ -28,7 +28,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -44,7 +45,7 @@ import org.springframework.web.servlet.view.xslt.XsltViewResolver;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -52,6 +53,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * Integracion con PostgreSQL real (Testcontainers). Se ejecuta con `mvn verify` (failsafe).
  * El broker se desactiva: aqui se prueba commit/rollback, outbox, idempotencia y concurrencia.
  */
+@AutoConfigureTestRestTemplate
 @Testcontainers
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -67,7 +69,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 class ReservationFlowIT {
 
     @Container
-    static PostgreSQLContainer<?> pg = new PostgreSQLContainer<>("postgres:16");
+    static PostgreSQLContainer pg = new PostgreSQLContainer("postgres:16");
 
     @DynamicPropertySource
     static void props(DynamicPropertyRegistry r) {
