@@ -9,10 +9,16 @@ import ec.usfq.smartinventory.application.ReservationService;
 import ec.usfq.smartinventory.contract.PayloadSchemas;
 import ec.usfq.smartinventory.domain.InsufficientStockException;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import java.util.ArrayList;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -55,7 +61,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
                 "app.security.keys[1].key=test-reserver-a", "app.security.keys[1].client=reservation-a",
                 "app.security.keys[1].scopes=inventory:reserve",
                 "app.security.keys[2].key=test-reserver-b", "app.security.keys[2].client=reservation-b",
-                "app.security.keys[2].scopes=inventory:reserve"})
+                "app.security.keys[2].scopes=inventory:reserve",
+                "app.security.keys[3].key=test-rate-reader", "app.security.keys[3].client=rate-reader",
+                "app.security.keys[3].scopes=inventory:read"})
 class ReservationFlowIT {
 
     @Container
@@ -73,6 +81,78 @@ class ReservationFlowIT {
     @Autowired TestRestTemplate http;
     @Autowired WebApplicationContext webContext;
     @Autowired @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping mappings;
+
+    @Test
+    void swaggerServesTheVersionedContractAndItsRoutesMatchSpring() throws Exception {
+        var swagger = http.getForEntity("/v3/api-docs/swagger-config", JsonNode.class);
+        assertEquals(200, swagger.getStatusCode().value());
+        assertEquals("/contracts/openapi.yaml", swagger.getBody().path("url").asText());
+        var served = http.getForEntity(swagger.getBody().path("url").asText(), String.class);
+        assertEquals(200, served.getStatusCode().value());
+        assertEquals(Files.readString(Path.of("openapi/openapi.yaml")).lines().toList(),
+                served.getBody().lines().toList());
+        JsonNode api = new YAMLMapper().readTree(served.getBody());
+        assertEquals("/", api.path("servers").get(0).path("url").asText());
+        Set<String> documented = new HashSet<>();
+        api.path("paths").fields().forEachRemaining(path ->
+                path.getValue().fieldNames().forEachRemaining(method -> documented.add(method + " " + path.getKey())));
+        Set<String> mapped = new HashSet<>();
+        mappings.getHandlerMethods().keySet().forEach(route -> route.getPatternValues().stream()
+                .filter(path -> path.startsWith("/api/v1/"))
+                .forEach(path -> route.getMethodsCondition().getMethods()
+                        .forEach(method -> mapped.add(method.name().toLowerCase(java.util.Locale.ROOT) + " " + path))));
+        assertEquals(documented, mapped);
+    }
+
+    @Test
+    void everyContractOperationReturnsCorrelatedProblemsForAuthenticationAndScope() throws Exception {
+        var contract = new YAMLMapper().readTree(Path.of("openapi/openapi.yaml").toFile());
+        var paths = contract.path("paths").fields();
+        while (paths.hasNext()) {
+            var path = paths.next();
+            var methods = path.getValue().fields();
+            while (methods.hasNext()) {
+                var operation = methods.next();
+                var method = HttpMethod.valueOf(operation.getKey().toUpperCase(java.util.Locale.ROOT));
+                String uri = path.getKey().replace("{id}", "10000000-0000-4000-8000-000000000001");
+                var headers = new HttpHeaders();
+                headers.set("X-Request-Id", "contract-auth-problem");
+                var missing = http.exchange(uri, method, new HttpEntity<>(headers), JsonNode.class);
+                assertHttpProblem(path.getKey(), operation.getKey(), missing, 401, "UNAUTHENTICATED");
+                assertTrue(missing.getHeaders().getFirst("WWW-Authenticate").startsWith("ApiKey"));
+                String scope = operation.getValue().path("x-required-scope").asText();
+                headers.set("X-Api-Key", "inventory:reserve".equals(scope) ? "dev-ops-key" : "test-reserver-a");
+                var forbidden = http.exchange(uri, method, new HttpEntity<>(headers), JsonNode.class);
+                assertHttpProblem(path.getKey(), operation.getKey(), forbidden, 403, "FORBIDDEN");
+            }
+        }
+    }
+
+    @Test
+    void rateLimitedHttpResponseMatchesTheProblemContract() throws Exception {
+        String path = "/api/v1/inventory";
+        var headers = new HttpHeaders();
+        headers.set("X-Api-Key", "test-rate-reader");
+        headers.set("X-Request-Id", "rate-limit-contract");
+        var request = new HttpEntity<>(headers);
+        for (int attempt = 0; attempt < 50; attempt++) {
+            var response = http.exchange(path, HttpMethod.GET, request, JsonNode.class);
+            int status = response.getStatusCode().value();
+            if (status == 429) {
+                assertTrue(MediaType.APPLICATION_PROBLEM_JSON.isCompatibleWith(response.getHeaders().getContentType()));
+                assertTrue(Integer.parseInt(response.getHeaders().getFirst("Retry-After")) > 0);
+                var body = response.getBody();
+                PayloadSchemas.http(path, "get", "429", "application/problem+json", body);
+                assertEquals(429, body.path("status").asInt());
+                assertEquals("RATE_LIMITED", body.path("code").asText());
+                assertEquals("rate-limit-contract", body.path("requestId").asText());
+                assertTrue(!body.toString().contains("test-rate-reader"));
+                return;
+            }
+            assertEquals(200, status);
+        }
+        throw new AssertionError("The controlled burst never reached the HTTP rate limit");
+    }
 
     @Test
     void productionMvcRoutesExposeNeitherXsltRenderingNorEventStreams() {
@@ -110,6 +190,7 @@ class ReservationFlowIT {
         String body = """
                 {"sku":"IT-RECEIPT","location":"BOD-T","lotCode":"LIVE","expiresOn":"%s","quantity":11}
                 """.formatted(expiry);
+        PayloadSchemas.request(path, "post", new ObjectMapper().readTree(body));
         var headers = new HttpHeaders();
         headers.set("X-Api-Key", "test-reserver-a");
         headers.set("Idempotency-Key", "receipt-contract-it");
@@ -151,12 +232,14 @@ class ReservationFlowIT {
         String payload = """
                 {"sku":"IT-SEC","location":"BOD-T","quantity":1,"destination":"Order O'Connor"}
                 """;
-        assertEquals(401, reserveHttp("not-a-test-key", payload).getStatusCode().value());
-        assertEquals(403, reserveHttp("dev-ops-key", payload).getStatusCode().value());
+        PayloadSchemas.request("/api/v1/reservations", "post", new ObjectMapper().readTree(payload));
+        assertReservationProblem(reserveHttp("not-a-test-key", payload), 401, "UNAUTHENTICATED");
+        assertReservationProblem(reserveHttp("dev-ops-key", payload), 403, "FORBIDDEN");
         var first = reserveHttp("test-reserver-a", payload);
         var second = reserveHttp("test-reserver-b", payload);
         assertEquals(201, first.getStatusCode().value());
         assertEquals(201, second.getStatusCode().value());
+        PayloadSchemas.http("/api/v1/reservations", "post", "201", "application/json", first.getBody());
         assertTrue(!first.getBody().path("reservationId").equals(second.getBody().path("reservationId")));
         assertEquals(first.getBody().path("reservationId"),
                 reserveHttp("test-reserver-a", payload).getBody().path("reservationId"));
@@ -171,14 +254,42 @@ class ReservationFlowIT {
         PayloadSchemas.http("/api/v1/inventory", "get", "400", "application/problem+json", invalid.getBody());
         String problem = invalid.getBody().toString();
         assertTrue(!problem.contains("JdbcTemplate") && !problem.contains("test-reserver-a") && !problem.contains("stackTrace"));
-        assertEquals(422, reserveHttp("test-reserver-a", payload.replace("\"quantity\":1", "\"quantity\":0"))
-                .getStatusCode().value());
+        var badQuantity = reserveHttp("test-reserver-a", payload.replace("\"quantity\":1", "\"quantity\":0"));
+        assertReservationProblem(badQuantity, 422, "VALIDATION_FAILED");
+        assertEquals("quantity", badQuantity.getBody().path("errors").get(0).path("field").asText());
+        assertTrue(!badQuantity.getBody().path("errors").get(0).path("message").asText().isBlank());
+        assertReservationProblem(reserveHttp("test-reserver-a", "{"), 400, "MALFORMED_REQUEST");
+        var conflict = payload.replace("IT-SEC", "IT-SEC-CONFLICT").replace("\"quantity\":1", "\"quantity\":11");
+        seed("IT-SEC-CONFLICT", 10);
+        assertReservationProblem(reserveHttp("test-reserver-a", conflict, "conflict-key-it"), 409, "INSUFFICIENT_STOCK");
+    }
+
+    private void assertReservationProblem(ResponseEntity<JsonNode> response, int status, String code) throws Exception {
+        assertHttpProblem("/api/v1/reservations", "post", response, status, code);
+    }
+
+    private static void assertHttpProblem(String path, String method, ResponseEntity<JsonNode> response,
+                                          int status, String code) throws Exception {
+        assertEquals(status, response.getStatusCode().value());
+        assertTrue(MediaType.APPLICATION_PROBLEM_JSON.isCompatibleWith(response.getHeaders().getContentType()));
+        var body = response.getBody();
+        PayloadSchemas.http(path, method, Integer.toString(status), "application/problem+json", body);
+        assertEquals(status, body.path("status").asInt());
+        assertEquals(code, body.path("code").asText());
+        assertTrue(!body.path("detail").asText().isBlank());
+        assertTrue(!body.path("requestId").asText().isBlank());
+        assertEquals(response.getHeaders().getFirst("X-Request-Id"), body.path("requestId").asText());
+        assertTrue(!body.toString().contains("test-reserver-a") && !body.toString().contains("stackTrace"));
     }
 
     private ResponseEntity<JsonNode> reserveHttp(String key, String body) {
+        return reserveHttp(key, body, "shared-key-it");
+    }
+
+    private ResponseEntity<JsonNode> reserveHttp(String key, String body, String idempotencyKey) {
         var headers = new HttpHeaders();
         headers.set("X-Api-Key", key);
-        headers.set("Idempotency-Key", "shared-key-it");
+        headers.set("Idempotency-Key", idempotencyKey);
         headers.setContentType(MediaType.APPLICATION_JSON);
         return http.exchange("/api/v1/reservations", HttpMethod.POST, new HttpEntity<>(body, headers), JsonNode.class);
     }

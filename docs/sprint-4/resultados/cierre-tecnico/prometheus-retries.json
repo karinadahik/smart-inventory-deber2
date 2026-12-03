@@ -1,0 +1,1 @@
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"smartinventory_messaging_listener_retries_total","instance":"app:8080","job":"smart-inventory"},"value":[1796315076.455,"1"]}]}}

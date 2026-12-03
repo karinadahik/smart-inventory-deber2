@@ -1,4 +1,4 @@
-param([string]$Image = 'smart-inventory-phase3-lab:local')
+param([string]$Image = 'smart-inventory-phase3-lab:local', [switch]$AdditionalChecksOnly)
 
 $ErrorActionPreference = 'Stop'
 $run = 'si-release-' + [guid]::NewGuid().ToString('N').Substring(0, 10)
@@ -89,6 +89,7 @@ try {
     }
     Record 'Stable artifact passed health'
 
+    if (!$AdditionalChecksOnly) {
     Invoke-LabDocker exec $client sh -c 'tr -d "\r" < /scripts/sat.sh > /tmp/sat.sh && bash /tmp/sat.sh' |
         Tee-Object -FilePath (Join-Path $out 'sat.txt')
     $query = 'curl -fsS -H "X-Api-Key: $OPS_KEY" "http://app:8080/api/v1/inventory?sku=SKU-1001&location=BOD-UIO" | jq -ec "[.items[]|{lotCode,physical,reserved}] | sort_by(.lotCode)"'
@@ -123,6 +124,38 @@ try {
             Start-Sleep 2
         }
     }
+    $transientFailure = @'
+create sequence lab_receipt_attempt;
+create function lab_retry_receipt() returns trigger language plpgsql as $$
+begin
+    if nextval('lab_receipt_attempt') = 1 then
+        raise exception 'Disposable lab: transient write failure' using errcode = '40001';
+    end if;
+    return new;
+end
+$$;
+create trigger lab_retry_receipt before insert on dashboard_receipt
+    for each row execute function lab_retry_receipt();
+'@
+    Invoke-LabDocker exec $db psql -X -v ON_ERROR_STOP=1 -U inventory -d inventory -c $transientFailure | Out-Null
+    $receiptProbe = 'jq -n --arg expiry "$(date -u -d @$(($(date +%s)+2592000)) +%F)" ''{sku:"LAB-RETRY",location:"BOD-UIO",lotCode:"R1",quantity:1,expiresOn:$expiry}'' | curl -fsS -H "X-Api-Key: $OPS_KEY" -H "Idempotency-Key: lab-transient-retry" -H "Content-Type: application/json" --data-binary @- http://app:8080/api/v1/inventory/receipts | jq -er ".receiptId"'
+    $receiptId = Invoke-LabDocker exec $client sh -ec $receiptProbe
+    if ($receiptId -notmatch '^[a-f0-9-]{36}$') { throw 'Retry probe did not return a receipt ID' }
+    $observedRetry = $false
+    for ($i = 0; $i -lt 20; $i++) {
+        $sample = Invoke-LabDocker exec $client curl -fsS -G --data-urlencode 'query=smartinventory_messaging_listener_retries_total' http://prometheus:9090/api/v1/query
+        $series = @(($sample | ConvertFrom-Json).data.result)
+        $projected = Invoke-LabDocker exec $db psql -XAt -U inventory -d inventory -c "select count(*) from dashboard_receipt where receipt_id = '$receiptId'"
+        if ($series.Count -eq 1 -and [double]$series[0].value[1] -eq 1 -and $projected -eq '1') {
+            $sample | Set-Content -Encoding utf8 (Join-Path $out 'prometheus-retries.json')
+            Record "Prometheus observed one real retry and dashboard applied receipt $receiptId once"
+            $observedRetry = $true
+            break
+        }
+        Start-Sleep 2
+    }
+    if (!$observedRetry) { throw 'Prometheus did not observe the retry and recovered receipt' }
+
     $probe = 'jq -n ''{properties:{message_id:"lab-alert-probe"},routing_key:"dashboard.q",payload:"diagnostic fixture",payload_encoding:"string"}'' | curl -fsS -u "lab:$LAB_RABBIT_KEY" -H "Content-Type: application/json" --data-binary @- http://mq:15672/api/exchanges/%2F/amq.default/publish | jq -e ".routed == true"'
     Invoke-LabDocker exec $client sh -ec $probe | Out-Null
     $observed = @()
@@ -200,6 +233,41 @@ try {
     $loadScript = Join-Path $root 'perf/reserve.js'
     Invoke-LabDocker run --rm --network $run -e 'BASE_URL=http://app:8080' -e "RUN_ID=$run" -e DISPOSABLE_LAB=yes -e "OPS_KEY=$ops" -e "FULFILLMENT_KEY=$fulfillment" --mount "type=bind,source=$loadScript,target=/lab/reserve.js,readonly" --mount "type=bind,source=$out,target=/reports" grafana/k6:0.54.0 run --summary-export=/reports/k6.json /lab/reserve.js |
         Tee-Object -FilePath (Join-Path $out 'k6-console.txt')
+    }
+
+    # Run safe DAST against the read-only inventory operation from the served contract.
+    # Count observed 200 responses during the scan to verify credential injection.
+    $metric = 'curl -fsSG --data-urlencode tag=uri:/api/v1/inventory --data-urlencode tag=status:200 http://app:8080/actuator/metrics/http.server.requests | jq -er ''.measurements[]|select(.statistic=="COUNT").value'''
+    $observedBefore = & docker exec $client sh -ec $metric 2>$null
+    $countBefore = if ($LASTEXITCODE -eq 0) { [double]$observedBefore } else { 0 }
+    $fixture = 'curl -fsS http://app:8080/contracts/openapi.yaml | tr -d "\r" | sed -n ''1,/^  \/api\/v1\/inventory\/receipts:/p'' | sed ''$d;s@  - url: /$@  - url: http://app:8080@'' > /tmp/zap-read.yaml; curl -fsS http://app:8080/contracts/openapi.yaml | sed -n ''/^components:/,$p'' >> /tmp/zap-read.yaml'
+    Invoke-LabDocker exec $client sh -ec $fixture
+    Invoke-LabDocker cp "${client}:/tmp/zap-read.yaml" (Join-Path $out 'zap-read.yaml')
+    $zapResult = & docker run --rm --network $run -e ZAP_AUTH_HEADER=X-Api-Key -e "ZAP_AUTH_HEADER_VALUE=$ops" -e ZAP_AUTH_HEADER_SITE=app -v "${out}:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap-api-scan.py -t /zap/wrk/zap-read.yaml -f openapi -S -s 2>&1
+    $zapStatus = $LASTEXITCODE
+    if (($zapResult -join '').Contains($ops)) { throw 'An ephemeral key was present in the scanner output' }
+    $zapResult | Set-Content -Encoding utf8 (Join-Path $out 'zap-auth-console.txt')
+    if ($zapStatus -notin @(0, 1, 2)) { throw "ZAP could not complete the safe scan: $zapStatus" }
+    $direct = Invoke-LabDocker exec $client curl -sS -o /dev/null -w '%{http_code}' http://app:8080/api/v1/inventory
+    $countAfter = [double](Invoke-LabDocker exec $client sh -ec $metric)
+    if ($direct -ne '401' -or $countAfter -le $countBefore) { throw 'ZAP did not receive an authenticated inventory response' }
+    Record "Authenticated passive ZAP inventory GET: direct=$direct new_successes=$($countAfter - $countBefore) exit=$zapStatus"
+
+    Stop-App
+    $ageProbe = 'jq -n --argjson time "$(date +%s)" ''{properties:{message_id:"lab-queue-aging",timestamp:$time},routing_key:"dashboard.q",payload:"disposable aging fixture",payload_encoding:"string"}'' | curl -fsS -u "lab:$LAB_RABBIT_KEY" -H "Content-Type: application/json" --data-binary @- http://mq:15672/api/exchanges/%2F/amq.default/publish | jq -e ".routed == true"'
+    Invoke-LabDocker exec $client sh -ec $ageProbe | Out-Null
+    $aging = @()
+    for ($i = 0; $i -lt 235; $i++) {
+        $aging = @(& docker logs $receiver 2>&1 | ForEach-Object { $_.ToString() } |
+            Where-Object { $_ -match '^\{"alertname": "ConsumerQueueAging"' -and $_ -match '"source": "prometheus"' })
+        if ($aging.Count) { break }
+        Start-Sleep 2
+    }
+    if (!$aging.Count) { throw 'Real queue aging alert did not reach the receiver' }
+    $aging | Set-Content -Encoding utf8 (Join-Path $out 'alert-delivery-real-aging.jsonl')
+    Invoke-LabDocker exec $client curl -fsS -G --data-urlencode 'query=time()-rabbitmq_detailed_queue_head_message_timestamp{queue="dashboard.q"}' http://prometheus:9090/api/v1/query |
+        Set-Content -Encoding utf8 (Join-Path $out 'prometheus-queue-age.json')
+    Record 'Prometheus queue aging alert reached the local receiver'
 } finally {
     if ($owned.Count) { & docker rm -f -v @owned | Out-Null }
     & docker network rm $run | Out-Null

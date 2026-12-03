@@ -19,6 +19,59 @@ Las imágenes históricas se copiaron a la subcarpeta de capturas. Sus originale
 
 ## Recorrido de 11 minutos y 30 segundos
 
+### Verificación remota del candidato
+
+- [Commit f4e3c0f](https://github.com/karinadahik/smart-inventory-deber2/commit/f4e3c0fee08a47cc3d3b878d3d818e362f00cc36) y [PR #15](https://github.com/karinadahik/smart-inventory-deber2/pull/15).
+- [Ejecución de Actions del PR](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608). Resultado: éxito para el commit de cabecera `f4e3c0f`. El workflow construyó la revisión sintética del PR con referencia `sha-7caff1b94a15`.
+- [CodeQL y política SARIF](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144384590438), [Trivy SCA](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144384589693), [Gitleaks](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144384590403) y [reportes de pruebas](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/artifacts/15745751225).
+- [Empaquetado, Trivy de imagen y comprobación estática VEX](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144386409116), [SBOM CycloneDX](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/artifacts/15744204246) e [imagen escaneada del PR](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/artifacts/15745134250). El hash de configuración local del runner fue `sha256:586009d30dbb684d356fb4810d38836b8842f2d0fc951dc9adc20580671670d4`. GitHub Actions no publicó la imagen en GHCR para este evento.
+- [Staging temporal, SAT y DAST pasivo](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144388526914) y [reportes de validación](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/artifacts/15747190283). Pasaron 25 aserciones SAT. ZAP pasivo registró 120 PASS, 0 WARN y 0 FAIL. Los jobs de `main` y release se omitieron por el evento.
+- Los [resultados locales con y sin VEX](../sprint-4/CANDIDATO_FINAL.md) conservan los dos hallazgos críticos. El gate remoto pasó en la imagen del PR con VEX configurado. Trivy informó supresiones de forma agregada, sin identificar los CVE suprimidos en ese log. La correspondencia entre el VEX y un digest publicado en GHCR queda por verificar.
+
+
+### Capturas remotas del 3 de diciembre de 2026
+
+Cierre del Sprint 4. Se comprobó en Actions que la ejecución **#38 / 47143356608** era la única del evento `pull_request` para la rama y correspondía a la cabecera `f4e3c0f`. Se guardó el formato JPEG original del navegador. Las referencias numéricas corresponden a la [auditoría final](../AUDITORIA_FINAL.md).
+
+| ID y archivo | Criterio y sprint | Fuente y referencia | Qué muestra y limitaciones |
+|---|---|---|---|
+| [GH01 · GH01_pull_request.jpg](github/GH01_pull_request.jpg) | 1.12, 5.01, 5.07 · Sprint 4 | [PR #15](https://github.com/karinadahik/smart-inventory-deber2/pull/15) · `f4e3c0f` | Título, PR abierto y rama de origen hacia `main`. La vista del PR indicaba «No reviews». |
+| [GH02 · GH02_checks_aprobados.jpg](github/GH02_checks_aprobados.jpg) | 5.01 · Sprint 4 | [Checks del PR #15](https://github.com/karinadahik/smart-inventory-deber2/pull/15/checks) · #38 | Checks del PR, resultado adicional de Code scanning y jobs omitidos. La vista no acredita configuración de checks obligatorios. |
+| [GH03 · GH03_pipeline_ci.jpg](github/GH03_pipeline_ci.jpg) | 5.01, 5.11 · Sprint 4 | [Actions](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608) · #38 | Diagrama y estado general. El éxito corresponde al PR. |
+| [GH04 · GH04_gitleaks.jpg](github/GH04_gitleaks.jpg) | 5.04, 7.05 · Sprint 4 | [secrets-scan](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144384590403) · #38 | Job aprobado. El detalle requiere el log o el SARIF. |
+| [GH05 · GH05_maven_tests.jpg](github/GH05_maven_tests.jpg) | 5.02, 5.03 · Sprint 4 | [build-test](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144384590732) · #38 | Pasos aprobados de Checkstyle y pruebas. La captura no muestra los totales separados de Surefire y Failsafe. |
+| [GH06 · GH06_codeql.jpg](github/GH06_codeql.jpg) | 5.05 · Sprint 4 | [sast](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144384590438) · #38 | Análisis CodeQL y paso de política aprobados. La captura no muestra el contenido de SARIF. |
+| [GH07 · GH07_sca_trivy.jpg](github/GH07_sca_trivy.jpg) | 5.05 · Sprint 4 | [sca](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144384589693) · #38 | Job de dependencias y paso Trivy exitosos. La captura no muestra el resumen por severidad. |
+| [GH08 · GH08_image_scan_vex.jpg](github/GH08_image_scan_vex.jpg) | 1.10, 5.09, 5.10 · Sprint 4 | [package](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144386409116) · #38 | Gate de imagen y comprobación estática VEX aprobados. El log informa supresiones agregadas. La correspondencia por CVE y digest en GHCR sigue pendiente. |
+| [GH09 · GH09_sbom.jpg](github/GH09_sbom.jpg) | 5.09 · Sprint 4 | [SBOM CycloneDX](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/artifacts/15744204246) · #38 | Artefacto CycloneDX generado para `sha-7caff1b94a15`. El hash mostrado corresponde al artefacto de Actions. |
+| [GH10 · GH10_staging_health.jpg](github/GH10_staging_health.jpg) | 5.11, 7.04 · Sprint 4 | [Staging temporal](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144388526914) · #38 | Levantamiento, SAT y DAST aprobados. La vista no incluye el detalle de salud de cada servicio. |
+| [GH11 · GH11_sat.png](github/GH11_sat.png) | 4.08, 4.09, 5.11 · Sprint 4 | [SAT del PR](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144388526914) · #38 | 25 comprobaciones registradas. Corresponde al PR remoto, con fecha de captura sin verificar. |
+| [GH12 · GH12_dast.png](github/GH12_dast.png) | 4.11, 5.11 · Sprint 4 | [DAST del PR](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144388526914) · #38 | ZAP pasivo registró 120 PASS, 0 WARN y 0 FAIL. Fecha de captura sin verificar. |
+| [GH13 · GH13_historial_git.jpg](github/GH13_historial_git.jpg) | 1.12, 5.07 · Sprint 4 | [Historial de la rama](https://github.com/karinadahik/smart-inventory-deber2/commits/feature/final-compliance-smart-inventory/) · `f4e3c0f` y antecesores | Evolución del candidato y cambios integrados; para el origen y destino del PR, consultar GH01. |
+| [GH16 · GH16_releases.jpg](github/GH16_releases.jpg) | 5.12, 8.10 · publicación histórica | [Releases](https://github.com/karinadahik/smart-inventory-deber2/releases) · `v1.0.0`, `v1.0.1` y `v1.0.2` | Versiones publicadas. `v1.0.2` es la última publicada visible y corresponde a un corte anterior al candidato. |
+
+**Capturas reutilizadas del Sprint 3.** [GH14 · E11_CI11_fallo.png](capturas/E11_CI11_fallo.png) es el fallo controlado de CI #11. [GH15 · E12_recuperacion.png](capturas/E12_recuperacion.png) es el éxito posterior de CI #12. Ambas corresponden al [PR histórico #3](https://github.com/karinadahik/smart-inventory-deber2/pull/3) y al criterio 5.01. La fecha exacta de toma no se conoce. Demuestran fallo y recuperación del pipeline; el rollback local del candidato está documentado por separado.
+
+[Verificación del cierre local posterior al PR](../sprint-4/resultados/cierre-tecnico/RESUMEN.md). Incluye los reportes nuevos de SAT, ZAP, Prometheus, rollback y k6 vinculados al digest local.
+
+### Detalle pendiente de captura
+
+Guarda estas imágenes en `github/` cuando el resultado se pueda ver completo en tu sesión de GitHub. Usa el recorte de pantalla para dejar fuera datos de cuenta, valores de entorno, credenciales y cualquier otro dato privado.
+
+| Nombre previsto | Pantalla y contenido |
+|---|---|
+| `GH04_gitleaks_detalle.png` | [secrets-scan](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144384590403) → abre el paso Gitleaks y encuadra el resumen final. |
+| `GH05_maven_detalle.png` | [build-test](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144384590732) → abre Checkstyle y el paso Maven. Busca `Tests run:` y `BUILD SUCCESS`. Si hace falta usa una segunda toma para Failsafe. |
+| `GH06_codeql_detalle.png` | [sast](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144384590438) → abre **Gate CodeQL high severity findings** y muestra la decisión de política. |
+| `GH07_sca_trivy_detalle.png` | [sca](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144384589693) → abre el paso Trivy y muestra su resumen. |
+| `GH08_image_scan_vex_detalle.png` | [package](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144386409116) → abre **Verify VEX assumptions** e **Image scan**. Muestra la decisión del gate y el aviso de supresiones, con su alcance. |
+| `GH10_staging_health_detalle.png` | [Job de staging](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47143356608/job/144388526914) → abre **Start temporary environment** y encuadra el arranque y los servicios saludables. |
+| `GH17_proteccion_main.png` | [Repositorio](https://github.com/karinadahik/smart-inventory-deber2) → Settings → Rules → Rulesets. Si existe, muestra la regla activa para `main`, revisión y checks requeridos. El criterio 5.06 sigue sin evidencia en esta recopilación. |
+| `GH18_production_approval.png` | [Repositorio](https://github.com/karinadahik/smart-inventory-deber2) → Settings → Environments → `production-approval`. Si está activo, muestra revisores requeridos y restricciones de ramas o tags. El criterio 5.12 sigue sin evidencia. |
+| `GH19_revision_humana.png` | [Conversación del PR #15](https://github.com/karinadahik/smart-inventory-deber2/pull/15) → **Reviewers** y la revisión aprobada cuando exista. El criterio 5.07 sigue parcial. |
+| `GH20_digest_ghcr.png` | [Repositorio](https://github.com/karinadahik/smart-inventory-deber2) → Code → Packages → versión del candidato, si existe. Muestra referencia y digest OCI del registro. CI de PR no publicó la imagen; 5.09 y 5.10 conservan esa limitación. |
+| `GH21_notificaciones_fallos.png` | Settings personales de GitHub → Notifications → System → Actions. Si se habilitó, muestra la opción de fallos con los datos personales fuera del recorte. El criterio 6.11 requiere además evidencia de recepción. |
+
 Para el candidato local posterior al commit indicado arriba, usar el [guion actualizado](../DEMO_FINAL_10_12_MIN.md#recorrido-actualizado-del-candidato-local-1130) y la [auditoría final](../AUDITORIA_FINAL.md). Las capturas A, B y C y las diez imágenes históricas se conservan con el alcance original. El [índice del candidato final](../sprint-4/CANDIDATO_FINAL.md) identifica fecha, digest, comando, entorno, resultado y archivo de cada nueva evidencia. La [verificación de la fase anterior](../sprint-4/VERIFICACION_RELEASE_LOCAL.md) se conserva por separado.
 
 | Tiempo | Pantallas en orden | Qué decir |

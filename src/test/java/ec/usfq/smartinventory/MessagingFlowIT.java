@@ -4,32 +4,38 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import ec.usfq.smartinventory.application.DashboardQueryService;
-import ec.usfq.smartinventory.application.ReplenishmentService;
 import ec.usfq.smartinventory.application.ReservationService;
 import ec.usfq.smartinventory.config.RabbitConfig;
 import ec.usfq.smartinventory.contract.PayloadSchemas;
 import ec.usfq.smartinventory.messaging.OutboxWriter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.Duration;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
+import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.rabbit.connection.CorrelationData;
 import org.springframework.boot.autoconfigure.amqp.RabbitProperties;
+import org.springframework.boot.test.autoconfigure.actuate.observability.AutoConfigureObservability;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -42,6 +48,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
 @Testcontainers
+@AutoConfigureObservability
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {"spring.flyway.locations=classpath:db/migration,classpath:db/lab",
@@ -70,13 +77,13 @@ class MessagingFlowIT {
     @Autowired RabbitTemplate rabbit;
     @Autowired ObjectMapper mapper;
     @Autowired ReservationService reservations;
-    @Autowired ReplenishmentService replenishment;
     @Autowired OutboxWriter outbox;
     @Autowired TransactionTemplate transactions;
     @Autowired MeterRegistry metrics;
     @Autowired DashboardQueryService dashboard;
     @Autowired RabbitProperties rabbitProperties;
     @Autowired TestRestTemplate http;
+    @Autowired Clock clock;
 
     @Test
     void routesSuggestionLifecycleAndAppliesDuplicateStockEventOnlyOnce() throws Exception {
@@ -85,11 +92,36 @@ class MessagingFlowIT {
         var opened = receiveSuggestion(RabbitConfig.SUGGESTION_OPENED);
         PayloadSchemas.event("suggestion-opened.v1.json", opened);
         UUID suggestion = UUID.fromString(opened.path("payload").path("suggestionId").asText());
-        replenishment.approve(suggestion, "test-purchasing", "broker-approve");
+        var headers = new HttpHeaders();
+        headers.set("X-Api-Key", "dev-ops-key");
+        var request = new HttpEntity<>(headers);
+        String suggestions = "/api/v1/replenishment/suggestions";
+        var listed = http.exchange(suggestions + "?sku=SKU-2002&status=OPEN&limit=1",
+                HttpMethod.GET, request, JsonNode.class);
+        assertEquals(200, listed.getStatusCode().value());
+        PayloadSchemas.http(suggestions, "get", "200", "application/json", listed.getBody());
+        assertEquals(suggestion.toString(), listed.getBody().get(0).path("id").asText());
+        var approval = http.exchange(suggestions + "/" + suggestion + "/approve",
+                HttpMethod.POST, request, JsonNode.class);
+        assertEquals(200, approval.getStatusCode().value());
+        PayloadSchemas.http(suggestions + "/{id}/approve", "post", "200", "application/json", approval.getBody());
+        var replayedApproval = http.exchange(suggestions + "/" + suggestion + "/approve",
+                HttpMethod.POST, request, JsonNode.class);
+        assertEquals(409, replayedApproval.getStatusCode().value());
+        PayloadSchemas.http(suggestions + "/{id}/approve", "post", "409",
+                "application/problem+json", replayedApproval.getBody());
+        assertEquals("INVALID_TRANSITION", replayedApproval.getBody().path("code").asText());
         var approved = receiveSuggestion(RabbitConfig.SUGGESTION_APPROVED);
         PayloadSchemas.event("suggestion-approved.v1.json", approved);
         assertEquals(suggestion.toString(), approved.path("payload").path("suggestionId").asText());
         await(() -> count("select count(*) from dashboard_view where last_reservation_id = ?", reservation.reservationId()) == 1);
+        String dashboardPath = "/api/v1/dashboard/inventory";
+        var projected = http.exchange(dashboardPath, HttpMethod.GET, request, JsonNode.class);
+        assertEquals(200, projected.getStatusCode().value());
+        PayloadSchemas.http(dashboardPath, "get", "200", "application/json", projected.getBody());
+        assertTrue(StreamSupport.stream(projected.getBody().path("items").spliterator(), false).anyMatch(item ->
+                reservation.reservationId().toString().equals(item.path("lastReservationId").asText())
+                        && "STOCK_RESERVED".equals(item.path("inventoryFulfillmentMilestone").asText())));
 
         String json = jdbc.queryForObject("""
                 select payload::text from outbox where routing_key = ?
@@ -108,6 +140,8 @@ class MessagingFlowIT {
 
     @Test
     void retriesARealDatabaseFailureAndDeadLettersAnInvalidMessage() throws Exception {
+        var retries = metrics.counter("smartinventory.messaging.listener.retries");
+        double retriesBefore = retries.count();
         await(() -> rabbit.execute(channel -> channel.queueDeclarePassive(RabbitConfig.DASHBOARD_Q).getConsumerCount()) >= 2
                 && rabbit.execute(channel -> channel.queueDeclarePassive(RabbitConfig.REPLENISHMENT_Q).getConsumerCount()) >= 2);
         assertEquals(10, rabbitProperties.getListener().getSimple().getPrefetch());
@@ -131,6 +165,16 @@ class MessagingFlowIT {
                 reservation.lines().stream().map(ReservationService.Line::lotCode).toList());
         await(() -> count("select count(*) from dashboard_view where last_reservation_id = ?", reservation.reservationId()) == 1);
         assertEquals(2, count("select last_value from it_dashboard_attempt"));
+        await(() -> retries.count() == retriesBefore + 1);
+        var scrape = http.getForEntity("/actuator/prometheus", String.class);
+        assertEquals(200, scrape.getStatusCode().value());
+        var retrySamples = scrape.getBody().lines()
+                .filter(line -> line.startsWith("smartinventory_messaging_listener_retries_total"))
+                .toList();
+        assertTrue(retrySamples.stream().anyMatch(line -> {
+            var sample = line.split("\\s+");
+            return sample.length > 1 && Double.parseDouble(sample[1]) == retries.count();
+        }), retrySamples::toString);
         assertEquals(1, count("select reservations_count from dashboard_view where sku = ?", "SKU-1001"));
         var view = dashboard.current();
         var row = view.items().stream().filter(item -> reservation.reservationId().equals(item.lastReservationId()))
@@ -142,7 +186,8 @@ class MessagingFlowIT {
         assertTrue(row.processingDelayMs() >= 0);
         assertTrue(!row.stale());
         assertTrue(view.processingFailuresSinceStart() >= 1);
-        jdbc.update("update dashboard_view set last_updated_at = now() - interval '2 minutes' where sku = 'SKU-1001'");
+        var staleSince = OffsetDateTime.ofInstant(clock.instant().minusSeconds(120), ZoneOffset.UTC);
+        jdbc.update("update dashboard_view set last_updated_at = ? where sku = 'SKU-1001'", staleSince);
         var stale = dashboard.current().items().stream().filter(item -> item.sku().equals("SKU-1001")).findFirst().orElseThrow();
         assertTrue(stale.stale());
         assertTrue(stale.dataAgeMs() >= 120_000);
@@ -154,6 +199,7 @@ class MessagingFlowIT {
         Message dead = rabbit.receive(RabbitConfig.DLQ, 15_000);
         assertNotNull(dead);
         assertEquals("invalid-dashboard-probe", dead.getMessageProperties().getMessageId());
+        assertEquals(retriesBefore + 1, retries.count());
         assertTrue(dead.getMessageProperties().getHeaders().containsKey("x-death"));
     }
 

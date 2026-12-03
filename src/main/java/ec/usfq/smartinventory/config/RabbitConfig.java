@@ -54,11 +54,24 @@ public class RabbitConfig {
             template.setRetryPolicy(new SimpleRetryPolicy(settings.getMaxAttempts(),
                     Map.of(JsonProcessingException.class, false, IllegalArgumentException.class, false), true, true));
             var failures = metrics.counter("smartinventory.messaging.listener.failures");
+            var retries = metrics.counter("smartinventory.messaging.listener.retries");
             template.registerListener(new RetryListener() {
+                @Override
+                public <T, E extends Throwable> void onSuccess(
+                        RetryContext context, RetryCallback<T, E> callback, T result) {
+                    if (context.getRetryCount() > 0) {
+                        retries.increment();
+                    }
+                }
+
                 @Override
                 public <T, E extends Throwable> void onError(
                         RetryContext context, RetryCallback<T, E> callback, Throwable throwable) {
                     failures.increment();
+                    // Spring Retry registers the failure in the context before calling onError.
+                    if (context.getRetryCount() > 1) {
+                        retries.increment();
+                    }
                 }
             });
         };

@@ -24,11 +24,34 @@ public final class PayloadSchemas {
         if (declared.has("$ref")) {
             declared = api.at(declared.path("$ref").asText().substring(1));
         }
-        JsonNode response = declared.path("content").path(contentType).path("schema");
-        assertTrue(response.isObject(), () -> "No response schema for " + method + " " + path + " " + status);
-        ObjectNode schema = response.deepCopy();
-        schema.set("components", api.path("components"));
+        validateHttp(api, declared.path("content").path(contentType).path("schema"), payload,
+                method + " " + path + " response " + status);
+    }
+
+    public static void request(String path, String method, JsonNode payload) throws IOException {
+        JsonNode api = new YAMLMapper().readTree(Path.of("openapi/openapi.yaml").toFile());
+        JsonNode declared = api.path("paths").path(path).path(method).path("requestBody");
+        validateHttp(api, declared.path("content").path("application/json").path("schema"), payload,
+                method + " " + path + " request");
+    }
+
+    private static void validateHttp(JsonNode api, JsonNode declared, JsonNode payload, String description) {
+        assertTrue(declared.isObject(), () -> "No schema for " + description);
+        ObjectNode schema = declared.deepCopy();
+        schema.set("components", api.path("components").deepCopy());
+        expandNullable(schema);
         validate(schema, payload, SpecVersion.VersionFlag.V7);
+    }
+
+    private static void expandNullable(JsonNode node) {
+        if (node instanceof ObjectNode object && object.path("nullable").asBoolean() && object.path("type").isTextual()) {
+            String type = object.path("type").asText();
+            object.putArray("type").add(type).add("null");
+            if (object.get("enum") instanceof com.fasterxml.jackson.databind.node.ArrayNode values) {
+                values.addNull();
+            }
+        }
+        node.elements().forEachRemaining(PayloadSchemas::expandNullable);
     }
 
     public static void event(String fileName, JsonNode payload) throws IOException {

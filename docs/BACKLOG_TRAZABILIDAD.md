@@ -17,10 +17,10 @@
 |---|---|---|
 | Seguridad por cliente/scope y errores coherentes | `ApiKeyAuthFilter`, `GlobalExceptionHandler`, `openapi/openapi.yaml` | SAT-2 y CI/SAST/SCA; API keys solo de desarrollo, no OIDC de producción |
 | Integridad bajo concurrencia | Bloqueo SQL FEFO, `CHECK`, `ReservationFlowIT` | Suite CI `mvn verify` verde; test de 50 hilos existe |
-| Idempotencia y entrega de eventos | `OutboxWriter`, `ProcessedEvents`, colas/DLQ | Outbox transaccional; recuperación de RabbitMQ verificada con SAT-9 ([evidencia](sprint-4/resultados/SAT9_ejecucion.txt)). DLQ no comprobada integralmente |
+| Idempotencia y entrega de eventos | `OutboxWriter`, `ProcessedEvents`, colas/DLQ | SAT-9 histórico y `MessagingFlowIT` comprueban recuperación, deduplicación y reproceso de DLQ. |
 | Rate limit y resiliencia | `RateLimitFilter`, `TokenBucketLimiter`, `FixedWindowLimiter` | Test comparativo y captura E14 de Sprint 3; limitación por instancia |
 | Rendimiento p95 | `scripts/k6/inventory-read.js`, `perf/reserve.js` | Línea base histórica GET: p95 18,73 ms. [SAT-10 local](sprint-4/resultados/ANALISIS_K6.md): p95 7,63 ms en consulta y 31,56 ms en reserva, con 30 respuestas exitosas por operación. |
-| Operabilidad | Actuator, Prometheus, Grafana, Jaeger, alertas y `docs/runbook.md` | Paneles/logs/trazas recibidas; no se probó cadena distribuida completa ni envío de alertas |
+| Operabilidad | Actuator, Prometheus, Grafana, Jaeger, alertas y `docs/runbook.md` | Traza de recepción hasta PostgreSQL, reintento registrado y entrega local de alerta de DLQ. |
 
 ## Calidad y limitaciones complementarias
 
@@ -44,3 +44,5 @@ La Definition of Done exige contrato compatible, pruebas reproducibles, evidenci
 3. **Defectos tratados:** cabeceras HTTP detectadas con ZAP y corregidas en Sprint 3; exportación OTLP y métricas detalladas de RabbitMQ corregidas en Sprint 4. Ver documentación de esos sprints.
 
 [Historial de los sprints](ENTREGA_Y_RUBRICA.md) · [Guion de demostración](DEMO_FINAL_10_12_MIN.md)
+
+Las tareas T1 a T4 se verificaron en el nuevo laboratorio con 25 comprobaciones SAT y pruebas de contrato de Spring y RabbitMQ. El [cierre técnico](sprint-4/resultados/cierre-tecnico/RESUMEN.md) enlaza las pruebas, el informe de operación y el [PR #15](https://github.com/karinadahik/smart-inventory-deber2/pull/15) del corte remoto. La actualización del backlog es una reconstrucción del cierre actual. La revisión humana y las actas conservan su estado histórico.

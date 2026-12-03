@@ -1,0 +1,6 @@
+Image local: sha256:682079975b7ca6e5e78fb7e4b563be8f1492d43af803706ad3ae4070c09cbb6e
+Trivy 0.69.0, CRITICAL, VEX versionado, archivo Docker exportado
+Exit: 1
+Findings: 2
+CVE-2026-47884 org.springframework:spring-webmvc:6.2.19 CRITICAL
+CVE-2026-47890 org.springframework:spring-webmvc:6.2.19 CRITICAL

@@ -30,6 +30,7 @@
 ### Fallos de consumidor y eventos sin ruta
 
 - Consultar `smartinventory_messaging_listener_failures_total` para intentos fallidos y `smartinventory_dashboard_processing_failures_total` para fallos detectados por el consumidor del dashboard. El dashboard expone también `processingFailuresSinceStart` como contador local de la instancia. Un intento fallido puede recuperarse en el siguiente reintento.
+- Consultar `sum(increase(smartinventory_messaging_listener_retries_total[5m]))` para reintentos completados, exitosos o fallidos. Un rechazo inicial de un mensaje ilegible aumenta el contador de fallos y puede aumentar la DLQ, mientras el contador de reintentos permanece estable. Correlacionar los tres indicadores antes de reprocesar.
 - Los errores de JSON y argumentos inválidos se rechazan sin reintentos adicionales. Los fallos recuperables pueden reintentarse con espera exponencial aleatorizada. Cada transacción de consumo tiene un timeout configurable de cinco segundos por defecto.
 - Si Outbox registra una devolución del broker, comprobar el binding antes de intentar republicar. La fila sigue pendiente y el publicador la vuelve a intentar. Las observaciones AMQP enlazan publicación y escucha cuando el backend de trazas está configurado. El salto desde la petición al publicador programado todavía se sigue por `correlationId`.
 

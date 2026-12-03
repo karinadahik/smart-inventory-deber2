@@ -137,6 +137,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Unavailable' }
   /api/v1/replenishment/suggestions/{id}/approve:
     post:
       operationId: approveSuggestion
@@ -156,6 +157,7 @@ paths:
           description: 'Transicion invalida (INVALID_TRANSITION): la sugerencia ya no esta OPEN'
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
         '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Unavailable' }
   /api/v1/dashboard/inventory:
     get:
       operationId: dashboardInventory
@@ -168,6 +170,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Unavailable' }
 components:
   securitySchemes:
     ApiKey: { type: apiKey, in: header, name: X-Api-Key }

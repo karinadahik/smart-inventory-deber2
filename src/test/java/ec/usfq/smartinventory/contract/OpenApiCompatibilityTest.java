@@ -3,8 +3,11 @@ package ec.usfq.smartinventory.contract;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import java.nio.file.Path;
 import java.util.Set;
@@ -20,21 +23,52 @@ class OpenApiCompatibilityTest {
 
     @Test
     void preservesPublishedV1OperationsAndFields() throws Exception {
-        var process = new ProcessBuilder("git", "show", BASELINE + ":openapi/openapi.yaml")
-                .redirectError(ProcessBuilder.Redirect.INHERIT).start();
-        byte[] source;
-        try (var stdout = process.getInputStream()) {
-            source = stdout.readAllBytes();
-        }
-        assertEquals(0, process.waitFor(), "Fetch the full Git history to check the v1 baseline");
         var yaml = new YAMLMapper();
-        JsonNode before = yaml.readTree(source);
+        JsonNode before = yaml.readTree(published("openapi/openapi.yaml"));
         JsonNode after = yaml.readTree(Path.of("openapi/openapi.yaml").toFile());
         assertCompatible(before.path("paths"), after.path("paths"), "/paths", "paths");
         for (String section : Set.of("schemas", "securitySchemes", "responses")) {
             assertCompatible(before.path("components").path(section), after.path("components").path(section),
                     "/components/" + section, section);
         }
+    }
+
+    @Test
+    void preservesPublishedEventEnvelopesAndPayloads() throws Exception {
+        var json = new ObjectMapper();
+        for (String name : Set.of("stock-reserved", "suggestion-opened", "suggestion-approved")) {
+            String path = "docs/events/" + name + ".v1.json";
+            assertCompatible(json.readTree(published(path)), json.readTree(Path.of(path).toFile()), path, "");
+        }
+    }
+
+    @Test
+    void rejectsRemovedHttpOperationsAndChangedEventRequirements() throws Exception {
+        var yaml = new YAMLMapper();
+        JsonNode baseline = yaml.readTree(published("openapi/openapi.yaml")).path("paths");
+        ObjectNode changed = baseline.deepCopy();
+        changed.remove("/api/v1/reservations");
+        var removed = assertThrows(AssertionError.class, () -> assertCompatible(baseline, changed, "/paths", "paths"));
+        assertTrue(removed.getMessage().contains("/paths//api/v1/reservations"));
+
+        var json = new ObjectMapper();
+        JsonNode event = json.readTree(published("docs/events/stock-reserved.v1.json"));
+        JsonNode incompatible = event.deepCopy();
+        ((ObjectNode) incompatible.path("properties").path("payload")).putArray("required").add("newMandatoryField");
+        var required = assertThrows(AssertionError.class,
+                () -> assertCompatible(event, incompatible, "/stock-reserved", ""));
+        assertTrue(required.getMessage().contains("/properties/payload/required"));
+    }
+
+    private static byte[] published(String path) throws Exception {
+        var process = new ProcessBuilder("git", "show", BASELINE + ":" + path)
+                .redirectError(ProcessBuilder.Redirect.INHERIT).start();
+        byte[] source;
+        try (var stdout = process.getInputStream()) {
+            source = stdout.readAllBytes();
+        }
+        assertEquals(0, process.waitFor(), "Fetch the full Git history to check the v1 baseline");
+        return source;
     }
 
     private static void assertCompatible(JsonNode before, JsonNode after, String pointer, String key) {

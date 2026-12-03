@@ -926,6 +926,18 @@
           "legendFormat": "fallos del dashboard",
           "range": true,
           "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "bg5h2yhmercw0a"
+          },
+          "editorMode": "code",
+          "expr": "sum(increase(smartinventory_messaging_listener_retries_total[5m]))",
+          "instant": false,
+          "legendFormat": "reintentos completados",
+          "range": true,
+          "refId": "C"
         }
       ],
       "title": "Fallos e intentos del consumidor",
