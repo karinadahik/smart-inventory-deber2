@@ -11,6 +11,7 @@ Aplicación Java 21 para recepción y consulta de existencias, reserva FEFO, rep
 
 ## Defensa y evaluación
 
+- Estimación provisional de **9,42/10** según los ocho bloques de la consigna. La sesión DAST autenticada de inventario en staging satisface el alcance solicitado. La suite HTTP comprueba además errores 400 y 404 de reposición con Problem Details y correlación.
 - [Guion de 10–12 minutos](DEMO_FINAL_10_12_MIN.md).
 - [Índice de capturas y evidencias](evidencias-finales/INDICE.md).
 - [Backlog y trazabilidad](BACKLOG_TRAZABILIDAD.md).
@@ -18,9 +19,7 @@ Aplicación Java 21 para recepción y consulta de existencias, reserva FEFO, rep
 
 ## Corte y promoción
 
-El corte de referencia `38fb856` tiene [CI aprobado](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47155829293) y [resultados de laboratorio](sprint-4/resultados/cierre-tecnico/RESUMEN.md). Los releases publicados corresponden a cortes anteriores. El nuevo candidato requiere evidencia del escaneo de su imagen y revisión independiente. [Estado de gobernanza](CIERRE_GITHUB.md).
-
-El candidato `f7809a6` usa Spring Boot 4.0.10 con Java 21. Registró 46 pruebas Maven y siete checks remotos aprobados. Trivy devolvió 0 localmente y confirmó cero críticos con y sin VEX sobre el digest exacto de GHCR. La estimación de la rúbrica es 9,35/10. La integración y el release esperan revisión y aprobación independientes. [Validación del candidato](sprint-4/resultados/candidato-boot4/RESUMEN.md) · [GitHub Actions](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47201496183).
+El corte validado `bdb298d` usa Spring Boot 4.0.10 con Java 21. Sus siete checks remotos pasaron y Trivy reportó cero vulnerabilidades críticas con y sin VEX sobre el digest GHCR `sha256:667842840efa7d9247aabff61eeddf2b94314f80417edacc60c15e8544bae9bb`. La evidencia previa incluye 46 pruebas Maven, 25 comprobaciones SAT y 120 PASS de ZAP. La revisión y la promoción de `v1.1.0` siguen pendientes. [CI del corte validado](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47206406125) · [Validación del candidato](sprint-4/resultados/candidato-boot4/RESUMEN.md) · [Estado de gobernanza](CIERRE_GITHUB.md).
 
 ## Revisión y publicación
 

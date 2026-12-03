@@ -1,11 +1,11 @@
 # Estado de continuación
 
-- Último commit: `f7809a6f1ee16577cca87dfbee1722ed3cdb512c`, enviado al PR #15. Respaldo local `codex/respaldo-smart-inventory-38fb856`.
-- Rama actual: `feature/final-compliance-smart-inventory`. PR #15.
-- Tareas completadas: Boot 4.0.10, ruleset 28676714 activo, entorno limitado a tags `v*`, digest GHCR verificado y documentación de entrega. Estimación 9,35/10.
-- Tarea en ejecución: espera de revisión independiente del PR #15.
-- Tareas pendientes: revisión, aprobación del entorno, integración y release. Recepción interna verificada en el run aislado 47205551821.
-- Archivos modificados: matriz, entrega, continuidad, índice, captura GH20 y reportes bajo `docs/sprint-4/resultados/candidato-boot4/`. Las evidencias se incorporan al commit de cierre del PR.
-- Últimas pruebas: 46/46 Maven, Checkstyle, Actionlint, Gitleaks, 7 checks y 25 SAT. ZAP 120 PASS. Prometheus, Grafana, Jaeger y rollback comprobados. Trivy local y GHCR, cero críticos con y sin VEX.
-- Bloqueos: GitHub no lista un colaborador independiente autorizado.
-- Siguiente acción: identificar al colaborador para solicitar revisión y completar `production-approval`.
+- Último commit validado en GitHub: `bdb298df0784024c86140eba268a680fd087fe15`. El commit que incorpora este documento contiene el nuevo ensayo HTTP.
+- Rama actual: `feature/final-compliance-smart-inventory`, PR #15.
+- Tareas completadas: validados tres errores HTTP de reposición y comprobado el alcance de DAST en la rúbrica original. Estimación de 9,42/10. Se conservan las 29 capturas.
+- Tarea en ejecución: verificar los checks de la revisión que contiene este documento después de publicar la rama.
+- Tareas pendientes: revisión independiente, aprobación del entorno, integración, release v1.1.0 y demo. Queda por confirmar el destino externo de alertas si se usa en la operación.
+- Archivos modificados: ReservationFlowIT, auditoría, entrega, índice y continuidad.
+- Últimas pruebas: Maven verify, 47 aprobadas (29 Surefire, 18 Failsafe), y Checkstyle, cero infracciones. El corte bdb298d tiene siete checks en Actions 47206406125 y cero críticos con y sin VEX en el digest registrado en la entrega.
+- Bloqueos: PR abierto y bloqueado. Falta revisor independiente autorizado y aprobación efectiva de production-approval.
+- Siguiente acción: verificar la ejecución del SHA nuevo en el PR. El propietario identifica al revisor independiente y configura la aprobación del entorno manteniendo la restricción v*.

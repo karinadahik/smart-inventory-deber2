@@ -89,3 +89,5 @@ Para el candidato local posterior al commit indicado arriba, usar el [guion actu
 | 10:10–11:30 | [Captura A de la CI final](capturas/A_CI_final_6161a9f4.png) → commit de `main` | Mostrar el SHA, los checks aprobados y el alcance del ZIP entregado. |
 
 El cierre académico conserva 29 capturas y añade el [comprobante de alerta interna](../sprint-4/resultados/candidato-boot4/pipeline-alert-proof.txt) y la [verificación de calidad](../sprint-4/resultados/candidato-boot4/calidad-verificada.txt).
+
+Para la defensa, el CI del corte `bdb298d` acredita el digest indicado en el informe. Las comprobaciones adicionales de Problem Details se consultan en la suite de integración y en los checks del último commit del PR. [CI de referencia](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47206406125) · [PR #15](https://github.com/karinadahik/smart-inventory-deber2/pull/15).

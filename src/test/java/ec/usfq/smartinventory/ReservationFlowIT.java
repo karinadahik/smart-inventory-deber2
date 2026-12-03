@@ -266,6 +266,22 @@ class ReservationFlowIT {
         assertReservationProblem(reserveHttp("test-reserver-a", conflict, "conflict-key-it"), 409, "INSUFFICIENT_STOCK");
     }
 
+    @Test
+    void replenishmentValidationAndMissingSuggestionReturnCorrelatedProblems() throws Exception {
+        String listPath = "/api/v1/replenishment/suggestions";
+        String approvalPath = listPath + "/{id}/approve";
+        var headers = new HttpHeaders();
+        headers.set("X-Api-Key", "dev-ops-key");
+        var request = new HttpEntity<Void>(headers);
+
+        assertHttpProblem(listPath, "get", http.exchange(listPath + "?limit=0",
+                HttpMethod.GET, request, JsonNode.class), 400, "INVALID_PARAMETER");
+        assertHttpProblem(approvalPath, "post", http.exchange(approvalPath,
+                HttpMethod.POST, request, JsonNode.class, "invalid-id"), 400, "MALFORMED_REQUEST");
+        assertHttpProblem(approvalPath, "post", http.exchange(approvalPath,
+                HttpMethod.POST, request, JsonNode.class, java.util.UUID.randomUUID()), 404, "NOT_FOUND");
+    }
+
     private void assertReservationProblem(ResponseEntity<JsonNode> response, int status, String code) throws Exception {
         assertHttpProblem("/api/v1/reservations", "post", response, status, code);
     }
