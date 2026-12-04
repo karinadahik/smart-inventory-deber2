@@ -19,7 +19,7 @@ Aplicación Java 21 para recepción y consulta de existencias, reserva FEFO, rep
 
 ## Corte y promoción
 
-El corte técnico evaluado es `841548206c58ce7186f3cd377a0cf0167366ee1d` en `feature/final-compliance-smart-inventory`. Usa Java 21 y Spring Boot 4.0.10. Pasaron 47 pruebas Maven, Checkstyle y siete checks remotos. Trivy reportó cero críticas con y sin VEX para `sha256:85885e2da78ee33532ec22d3d2ea8643325fceac452c2a7b9dc5b3bf851bff0b`. [CI](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47401316727) · [Reportes Trivy](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47401316727/artifacts/15877626390).
+El corte técnico evaluado es `841548206c58ce7186f3cd377a0cf0167366ee1d` en `feature/final-compliance-smart-inventory`. Usa Java 21 y Spring Boot 4.0.10. Pasaron 47 pruebas Maven, Checkstyle y siete checks remotos. Trivy reportó cero críticas con y sin VEX para `sha256:85885e2da78ee33532ec22d3d2ea8643325fceac452c2a7b9dc5b3bf851bff0b`. Los reportes originales están en el artefacto `candidate-registry-evidence` de la ejecución. GitHub requiere iniciar sesión para descargarlos. [CI y artefactos](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47401316727).
 
 Las 29 capturas y los resultados históricos conservan su procedencia. También están disponibles el [registro técnico de Sprint 3](sprint-3/CIERRE.md) y la [retrospectiva de Sprint 4](sprint-4/RETROSPECTIVA.md).
 
