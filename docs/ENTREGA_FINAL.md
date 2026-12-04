@@ -11,7 +11,7 @@ Aplicación Java 21 para recepción y consulta de existencias, reserva FEFO, rep
 
 ## Defensa y evaluación
 
-- Estimación provisional de **9,45/10** según los ocho bloques de la consigna. La sesión DAST autenticada de inventario en staging satisface el alcance solicitado. La suite HTTP comprueba además errores 400 y 404 de reposición con Problem Details y correlación.
+- La sesión DAST autenticada de inventario se ejecutó en staging. La suite HTTP verifica errores 400 y 404 de reposición con Problem Details y correlación.
 - [Guion de 10–12 minutos](DEMO_FINAL_10_12_MIN.md).
 - [Índice de capturas y evidencias](evidencias-finales/INDICE.md).
 - [Backlog y trazabilidad](BACKLOG_TRAZABILIDAD.md).
@@ -27,6 +27,6 @@ La cabecera del PR contiene el cierre documental y sus propios checks. [Commit d
 
 ## Revisión y publicación
 
-El PR sigue bloqueado a la espera de una revisión independiente. La estimación condicionada a revisión, integración y publicación es 9,75/10. [Procedimiento de cierre](ESTADO_CONTINUACION.md).
+El PR está pendiente de revisión humana independiente. La publicación de `v1.1.0` también requiere la aprobación de `production-approval`. [Estado de gobernanza](CIERRE_GITHUB.md) · [Notas de versión](sprint-4/RELEASE_NOTES.md).
 
 El aviso interno quedó verificado en Actions. La entrega por correo o a un receptor institucional conserva un pendiente distinto.

@@ -144,23 +144,23 @@ Fuentes: [verificación local](sprint-4/VERIFICACION_RELEASE_LOCAL.md), [resilie
 | 8.09 | ADR y alternativas | COMPLETO | COMPLETO | ADR 0001–0004 | — |
 | 8.10 | Release final y demo | PARCIAL | PARCIAL | Guion de 11:30, ensayo real de SAT y rollback y release v1.0.2 | Release del candidato y presentación en vivo |
 
-## Estimación académica
+## Cumplimiento de la rúbrica oficial
 
-Resultado por filas: 83 completas, 15 parciales, 0 faltantes, 1 no verificada y 1 no aplicable. El cierre anterior acreditó 2.05, 2.13 y 4.07. El siguiente corte acreditó 6.04. El candidato Boot 4 y la gobernanza acreditan 1.10, 5.05, 5.06, 5.09 y 5.11. Este cierre también acredita 6.11, 7.05 y 7.09. La nota pondera la importancia del criterio y usa la rúbrica oficial. Es una estimación, sujeta a evaluación docente.
+La matriz registra 83 comprobaciones completas, 15 parciales, una sin verificar y una no aplicable. Los pesos corresponden a la consigna. Las evidencias y los límites quedan registrados por criterio.
 
-| Criterio de la rúbrica | Máximo | Anterior | Actualizado | Evidencia | Puntos pendientes |
-|---|---:|---:|---:|---|---|
-| Requisitos y trazabilidad | 1,0 | 0,90 | 0,90 | Backlog e índice | 0,10 por revisión vinculada al corte |
-| APIs y contratos | 1,5 | 1,45 | 1,47 | OpenAPI, IT y nuevos casos de reposición | 0,03 por condiciones de error no ejercitadas |
-| Mensajería y patrones | 1,5 | 1,40 | 1,40 | Outbox, DLQ y ADR | 0,10 por separación limitada de dependencias JDBC |
-| Pruebas y aceptación | 1,5 | 1,45 | 1,50 | Suite Maven, SAT, ZAP general y autenticado con cuenta de prueba | 0,00 |
-| CI/CD y DevSecOps | 1,5 | 1,40 | 1,40 | Checks, reglas de main y Trivy por digest | 0,10 por aprobación efectiva y promoción |
-| Observabilidad y operación | 1,0 | 1,00 | 1,00 | Prometheus, Jaeger, alerta local y aviso de Actions | 0,00. Destino externo sin confirmar |
-| Calidad de implementación | 1,0 | 1,00 | 1,00 | Checkstyle, CPD, ADR y pruebas | 0,00 |
-| Gestión de proyecto y versiones | 1,0 | 0,75 | 0,78 | Cuatro registros, releases previos y ensayo técnico de la demo | 0,22 por actas, presentación y release del candidato |
-| **Total** | **10,0** | **9,35** | **9,45** | **Estimación provisional** | **0,55** |
+| Bloque | Peso oficial | Evidencia de referencia |
+|---|---:|---|
+| Requisitos y trazabilidad | 1,0 | [Backlog](BACKLOG_TRAZABILIDAD.md) |
+| APIs y contratos | 1,5 | [OpenAPI](../openapi/openapi.yaml) y [eventos](events/README.md) |
+| Mensajería y patrones | 1,5 | [ADR de Outbox](adr/0001-outbox-y-consumidores-idempotentes.md) y [recuperación](runbook.md) |
+| Pruebas y aceptación | 1,5 | [SAT](sat.md) y [triaje DAST](security/DAST_TRIAGE.md) |
+| CI/CD y DevSecOps | 1,5 | [Workflow](../.github/workflows/ci.yml) y [gobernanza](CIERRE_GITHUB.md) |
+| Observabilidad y operación | 1,0 | [Evidencias de operación](evidencias-finales/INDICE.md) y [reglas de alerta](../ops/alerts.yml) |
+| Calidad de implementación | 1,0 | [Límites y controles de calidad](CALIDAD_Y_LIMITACIONES.md) |
+| Gestión de proyecto y versiones | 1,0 | [Registro de sprints](BACKLOG_TRAZABILIDAD.md#reconstrucción-retrospectiva-de-las-revisiones-por-sprint), [changelog](sprint-4/CHANGELOG.md) y [ensayo](DEMO_FINAL_10_12_MIN.md#resultado-observado-del-ensayo-del-4-de-diciembre-de-2026) |
 
-La revisión de la consigna original recupera 0,05 en pruebas y aceptación: el DAST en staging con cuenta y datos de prueba ya está acreditado. Extenderlo a cada ruta sería una ampliación de cobertura. Los tres errores de reposición comprobados recuperan 0,02 en APIs y contratos. Una revisión independiente vinculada a la trazabilidad, la integración y la publicación aprobada permiten estimar hasta 9,75 si conservan los gates vigentes. El ensayo reproducible de la demostración añade 0,03 al bloque de gestión de proyecto y versiones. El criterio 8.10 sigue parcial hasta la presentación y publicación. [Registro del ensayo](DEMO_FINAL_10_12_MIN.md#resultado-observado-del-ensayo-del-4-de-diciembre-de-2026).
+El criterio 8.10 permanece parcial hasta la presentación y la publicación del candidato. Las revisiones y retrospectivas originales que no se localizaron conservan su estado en la matriz.
+
 ### Criterios abiertos y tipo de intervención
 
 La columna **Prueba disponible** indica qué parte del criterio ya tiene respaldo. «Técnica» corresponde a una corrección o comprobación que aún afecta el cumplimiento. «Persona» identifica una aprobación, configuración del propietario o evidencia histórica que el código no puede aportar.

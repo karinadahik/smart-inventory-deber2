@@ -50,7 +50,7 @@ En Prometheus, usa la consulta `up` y abre **Alerts** para señalar la continuid
 | 3:40–4:45 | Tercer GET y SAT-6/7/8. Enseñar frescura de datos y separar estado de reserva de estado del pedido. | [Índice de capturas](evidencias-finales/INDICE.md) |
 | 4:45–6:10 | RabbitMQ y Outbox. Explicar la caída del broker, el mensaje en DLQ, la recuperación y la reconciliación mediante el ensayo registrado. | [Resultados del ensayo](sprint-4/resultados/cierre-tecnico/RESUMEN.md) y [runbook](runbook.md) |
 | 6:10–7:25 | 47 pruebas, alcance de JaCoCo y controles de la imagen. | [Índice de evidencias](evidencias-finales/INDICE.md) |
-| 7:25–8:45 | Checks del PR, SAT/DAST en staging y Trivy por digest. Mostrar qué aprobación falta para promover. | [CI del corte](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47401316727) y [estado de continuación](ESTADO_CONTINUACION.md) |
+| 7:25–8:45 | Checks del PR, SAT/DAST en staging y Trivy por digest. Mostrar qué aprobación falta para promover. | [CI del corte](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47401316727) y [gobernanza y publicación](CIERRE_GITHUB.md) |
 | 8:45–10:00 | Prometheus, Grafana y Jaeger. Seguir la recepción hasta el consumidor en la evidencia guardada. Explicar el aviso recibido en Actions y diferenciarlo de la entrega local de Alertmanager. | [Evidencias de operación](evidencias-finales/INDICE.md) |
 | 10:00–11:30 | Mostrar el fallo controlado, el rollback con stock conservado y el p95 del ensayo ligero. «Recuperamos el servicio y comprobamos los datos. El paso pendiente es la aprobación independiente.» | [Rendimiento](sprint-4/resultados/ANALISIS_K6.md) y [entrega](ENTREGA_FINAL.md) |
 

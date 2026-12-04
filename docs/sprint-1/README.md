@@ -33,4 +33,4 @@ También se documentaron los eventos de sugerencias y sus límites de entrega en
 
 ## Cierre documental retrospectivo
 
-**Artefactos encontrados:** contratos, ADR y guion SAT. **Por comprobar con el equipo/docente:** si requieren la evidencia original de planificación, una captura del backlog de la herramienta ágil o el acta de revisión de Sprint 1. Los documentos enlazados son la evidencia técnica disponible, **no una captura histórica de la ceremonia de sprint**.
+Los contratos, ADR y el guion SAT documentan los artefactos del sprint. La evidencia original de planificación y el acta de revisión no están disponibles.
