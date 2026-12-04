@@ -28,11 +28,13 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
         String incoming = req.getHeader(HEADER);
         String id = incoming != null && SAFE.matcher(incoming).matches() ? incoming : UUID.randomUUID().toString();
         MDC.put(MDC_KEY, id);
+        MDC.put("correlationId", id);
         resp.setHeader(HEADER, id);
         try {
             chain.doFilter(req, resp);
         } finally {
             MDC.remove(MDC_KEY);
+            MDC.remove("correlationId");
         }
     }
 }

@@ -1,0 +1,153 @@
+{
+    "root_group": {
+        "checks": {
+            "query returned 200": {
+                "fails": 0,
+                "name": "query returned 200",
+                "path": "::query returned 200",
+                "id": "3ba3cce8d5f75cff125e57883c074588",
+                "passes": 30
+            },
+            "reservation returned 201": {
+                "passes": 30,
+                "fails": 0,
+                "name": "reservation returned 201",
+                "path": "::reservation returned 201",
+                "id": "6ceb5b6729c05403a175ffa08a699802"
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {}
+    },
+    "metrics": {
+        "http_req_waiting": {
+            "max": 105.659557,
+            "med": 11.397310999999998,
+            "p(95)": 31.199768949999996
+        },
+        "vus": {
+            "value": 1,
+            "min": 0,
+            "max": 1
+        },
+        "http_req_duration": {
+            "med": 12.5511905,
+            "p(95)": 31.989379699999994,
+            "max": 108.58705
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 12.5511905,
+            "p(95)": 31.989379699999994,
+            "max": 108.58705
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "p(95)": 0,
+            "max": 0
+        },
+        "http_reqs": {
+            "rate": 2.157577925942445,
+            "count": 60
+        },
+        "http_req_sending": {
+            "med": 0.034648,
+            "p(95)": 0.07300249999999994,
+            "max": 0.114395
+        },
+        "checks{operation:query}": {
+            "passes": 30,
+            "fails": 0,
+            "thresholds": {
+                "rate==1": false
+            },
+            "value": 1
+        },
+        "data_received": {
+            "count": 41370,
+            "rate": 1487.6499799373157
+        },
+        "reservation_201_count": {
+            "rate": 1.0787889629712224,
+            "count": 30,
+            "thresholds": {
+                "count==30": false
+            }
+        },
+        "http_req_blocked": {
+            "med": 0.0091295,
+            "p(95)": 0.019556599999999924,
+            "max": 0.968144
+        },
+        "iteration_duration": {
+            "med": 213.212968,
+            "p(95)": 233.00205025,
+            "max": 309.93384
+        },
+        "reservation_201_ms": {
+            "max": 108.58705,
+            "med": 21.305603,
+            "p(95)": 37.91793684999998,
+            "thresholds": {
+                "p(95)<400": false
+            }
+        },
+        "http_req_connecting": {
+            "p(95)": 0,
+            "max": 0.298342,
+            "med": 0
+        },
+        "iterations": {
+            "count": 60,
+            "rate": 2.157577925942445
+        },
+        "inventory_200_ms": {
+            "p(95)": 11.889572099999997,
+            "max": 12.671449,
+            "med": 9.4524265,
+            "thresholds": {
+                "p(95)<200": false
+            }
+        },
+        "data_sent": {
+            "count": 14540,
+            "rate": 522.8530507200525
+        },
+        "checks{operation:reserve}": {
+            "passes": 30,
+            "fails": 0,
+            "thresholds": {
+                "rate==1": false
+            },
+            "value": 1
+        },
+        "checks": {
+            "passes": 60,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 60,
+            "value": 0
+        },
+        "vus_max": {
+            "min": 2,
+            "max": 2,
+            "value": 2
+        },
+        "inventory_200_count": {
+            "count": 30,
+            "rate": 1.0787889629712224,
+            "thresholds": {
+                "count==30": false
+            }
+        },
+        "http_req_receiving": {
+            "med": 0.7675595,
+            "p(95)": 1.4094662499999997,
+            "max": 2.813098
+        }
+    }
+}

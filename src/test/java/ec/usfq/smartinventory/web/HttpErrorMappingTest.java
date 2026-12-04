@@ -2,6 +2,7 @@ package ec.usfq.smartinventory.web;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -10,8 +11,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import ec.usfq.smartinventory.application.InventoryQueryService;
 import ec.usfq.smartinventory.application.ReservationService;
+import java.nio.file.Path;
+import java.util.Locale;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
@@ -35,9 +39,29 @@ class HttpErrorMappingTest {
     }
 
     @Test
+    void documentedApiKeyAndScopesMatchTheAuthorizationFilter() throws Exception {
+        var api = new YAMLMapper().readTree(Path.of("openapi/openapi.yaml").toFile());
+        var scheme = api.path("components").path("securitySchemes").path("ApiKey");
+        assertEquals("apiKey", scheme.path("type").asText());
+        assertEquals("header", scheme.path("in").asText());
+        assertEquals("X-Api-Key", scheme.path("name").asText());
+        api.path("paths").fields().forEachRemaining(path ->
+                path.getValue().fields().forEachRemaining(operation -> {
+                    var declaration = operation.getValue();
+                    var security = declaration.has("security") ? declaration.path("security") : api.path("security");
+                    assertEquals(1, security.size(), operation.getKey() + " " + path.getKey());
+                    assertEquals(0, security.get(0).path("ApiKey").size());
+                    assertTrue(security.get(0).has("ApiKey"));
+                    String method = operation.getKey().toUpperCase(Locale.ROOT);
+                    assertEquals(declaration.path("x-required-scope").asText(),
+                            ApiKeyAuthFilter.requiredScope(method, path.getKey()), method + " " + path.getKey());
+                }));
+    }
+
+    @Test
     void missingStaticOrApiResourceMapsTo404ProblemJson() {
         var response = advice().notFound(
-                new NoResourceFoundException(HttpMethod.GET, "api/v1/inventory/noexiste"));
+                new NoResourceFoundException(HttpMethod.GET, "api/v1/inventory/noexiste", "/api/v1/inventory/noexiste"));
         assertEquals(404, response.getStatusCode().value());
         assertNotNull(response.getBody());
         assertEquals("NOT_FOUND", response.getBody().get("code"));

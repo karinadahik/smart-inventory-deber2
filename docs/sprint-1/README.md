@@ -1,5 +1,9 @@
 # Sprint 1 — Requisitos, arquitectura y contratos iniciales
 
+## Reconstrucción documental del 3 de diciembre de 2026
+
+Se enlazaron las tareas T1–T4, el contrato de recepción y los criterios de la Definition of Done en el [backlog final](../BACKLOG_TRAZABILIDAD.md). Esta actualización documenta artefactos técnicos del cierre. La actualización se preparó para la entrega actual. Las revisiones y retrospectivas históricas conservan la evidencia disponible.
+
 **Tipo de documento:** reconstrucción de evidencias a partir de los archivos versionados del proyecto. No se dispone en este paquete de un acta histórica de Sprint 1 ni de capturas de su revisión original. Esta clasificación **no afirma** que existió una ceremonia documentada.
 
 ## Objetivo de Sprint 1 (según consigna)
@@ -29,4 +33,4 @@ También se documentaron los eventos de sugerencias y sus límites de entrega en
 
 ## Cierre documental retrospectivo
 
-**Artefactos encontrados:** contratos, ADR y guion SAT. **Por comprobar con el equipo/docente:** si requieren la evidencia original de planificación, una captura del backlog de la herramienta ágil o el acta de revisión de Sprint 1. Los documentos enlazados son la evidencia técnica disponible, **no una captura histórica de la ceremonia de sprint**.
+Los contratos, ADR y el guion SAT documentan los artefactos del sprint. La evidencia original de planificación y el acta de revisión no están disponibles.

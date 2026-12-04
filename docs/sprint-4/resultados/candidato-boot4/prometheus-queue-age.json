@@ -1,0 +1,1 @@
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"instance":"rabbitmq:15692","job":"rabbitmq-detailed","queue":"dashboard.q","vhost":"/"},"value":[1796332119.172,"368.17199993133545"]}]}}

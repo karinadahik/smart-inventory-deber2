@@ -1,0 +1,13 @@
+Reference: ghcr.io/karinadahik/smart-inventory-deber2:local-vex-proof
+Docker identity: sha256:682079975b7ca6e5e78fb7e4b563be8f1492d43af803706ad3ae4070c09cbb6e
+without=1
+with=1
+without active CVE-2026-47884 org.springframework:spring-webmvc:6.2.19
+without active CVE-2026-47890 org.springframework:spring-webmvc:6.2.19
+with active CVE-2026-47884 org.springframework:spring-webmvc:6.2.19
+with active CVE-2026-47890 org.springframework:spring-webmvc:6.2.19
+Exact Docker reference: ghcr.io/karinadahik/smart-inventory-deber2@sha256:682079975b7ca6e5e78fb7e4b563be8f1492d43af803706ad3ae4070c09cbb6e
+Exact OCI product: pkg:oci/smart-inventory-deber2@sha256:682079975b7ca6e5e78fb7e4b563be8f1492d43af803706ad3ae4070c09cbb6e?repository_url=ghcr.io%2Fkarinadahik%2Fsmart-inventory-deber2
+Exact digest VEX exit: 1
+exact active CVE-2026-47884 org.springframework:spring-webmvc:6.2.19
+exact active CVE-2026-47890 org.springframework:spring-webmvc:6.2.19

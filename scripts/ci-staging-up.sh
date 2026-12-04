@@ -4,10 +4,17 @@ set -euo pipefail
 : "${STAGING_IMAGE:?Missing STAGING_IMAGE}"
 
 echo "Starting temporary staging from: $STAGING_IMAGE"
-docker pull "$STAGING_IMAGE"
+if [[ "${STAGING_LOCAL_IMAGE:-false}" != true ]]; then
+  docker pull "$STAGING_IMAGE"
+fi
+expected_id=$(docker image inspect --format '{{.Id}}' "$STAGING_IMAGE")
 
 docker compose -f docker-compose.yml -f docker-compose.ci.yml \
   up -d --no-build postgres rabbitmq app
+app_id=$(docker compose -f docker-compose.yml -f docker-compose.ci.yml ps -q app)
+actual_id=$(docker inspect --format '{{.Image}}' "$app_id")
+test "$actual_id" = "$expected_id"
+echo "PASS: deployed image matches candidate $actual_id"
 
 echo "Checking application health..."
 for i in $(seq 1 60); do

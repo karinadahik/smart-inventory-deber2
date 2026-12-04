@@ -1,5 +1,9 @@
 # Sprint 3 — CI/CD, DevSecOps, staging y resiliencia
 
+## Reconstrucción documental del 3 de diciembre de 2026
+
+La [política de gates](../security/POLITICA_Y_GATES.md) registra el resultado de ZAP, el bloqueo de imagen y los controles pendientes en GitHub. El rollback local conserva la base durante el cambio de artefacto. La actualización se preparó para la entrega actual. Las revisiones y retrospectivas históricas conservan la evidencia disponible.
+
 **Proyecto:** Smart Inventory · Desarrollo de Software Moderno
 **Estado:** cierre técnico documentado y respaldado por capturas; evaluación/validación del docente no acreditada. El release final `v1.0.0` y CI posterior de `main` se verificaron al cerrar el proyecto.
 **Base:** resultados observados en Codespaces y GitHub Actions el 26 de noviembre de 2026.

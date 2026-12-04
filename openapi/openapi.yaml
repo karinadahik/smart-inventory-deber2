@@ -8,7 +8,7 @@ info:
     Rate limit: por cliente autenticado; cabeceras X-RateLimit-Limit/Remaining; 429 incluye Retry-After.
     Cambios incompatibles => /api/v2 con migracion; nunca se modifica v1 en silencio.
 servers:
-  - url: http://localhost:8080
+  - url: /
 security:
   - ApiKey: []
 paths:
@@ -43,6 +43,39 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '406': { description: La API no ofrece el tipo de respuesta solicitado. }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/v1/inventory/receipts:
+    post:
+      operationId: receiveStock
+      summary: Registrar recepción de un lote
+      security: [{ ApiKey: [] }]
+      x-required-scope: inventory:receive
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 8, maxLength: 100 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StockReceiptRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/StockReceiptReplay' }
+        '201':
+          description: Recepción aplicada
+          content: { application/json: { schema: { $ref: '#/components/schemas/StockReceiptResult' } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: El lote tiene otro vencimiento o superaría su capacidad
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+        '422':
+          description: Validación, lote vencido o clave reutilizada para otra recepción
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '503': { $ref: '#/components/responses/Unavailable' }
   /api/v1/reservations:
@@ -104,6 +137,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Unavailable' }
   /api/v1/replenishment/suggestions/{id}/approve:
     post:
       operationId: approveSuggestion
@@ -123,6 +157,7 @@ paths:
           description: 'Transicion invalida (INVALID_TRANSITION): la sugerencia ya no esta OPEN'
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
         '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Unavailable' }
   /api/v1/dashboard/inventory:
     get:
       operationId: dashboardInventory
@@ -135,10 +170,16 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Unavailable' }
 components:
   securitySchemes:
     ApiKey: { type: apiKey, in: header, name: X-Api-Key }
   responses:
+    StockReceiptReplay:
+      description: Recepción ya aplicada
+      headers:
+        Idempotent-Replay: { schema: { type: string, enum: ['true'] } }
+      content: { application/json: { schema: { $ref: '#/components/schemas/StockReceiptResult' } } }
     BadRequest:
       description: Parametro o cabecera invalidos / cuerpo ilegible (INVALID_PARAMETER, MALFORMED_REQUEST). Corregir y reenviar.
       content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
@@ -160,6 +201,22 @@ components:
       headers: { Retry-After: { schema: { type: integer } } }
       content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
   schemas:
+    StockReceiptRequest:
+      type: object
+      required: [sku, location, lotCode, expiresOn, quantity]
+      properties:
+        sku: { type: string, pattern: '^[A-Za-z0-9_-]{1,64}$' }
+        location: { type: string, pattern: '^[A-Za-z0-9_-]{1,32}$' }
+        lotCode: { type: string, pattern: '^[A-Za-z0-9_-]{1,64}$' }
+        expiresOn: { type: string, format: date }
+        quantity: { type: integer, minimum: 1, maximum: 100000 }
+    StockReceiptResult:
+      type: object
+      required: [receiptId, stock, replay]
+      properties:
+        receiptId: { type: string, format: uuid }
+        stock: { $ref: '#/components/schemas/StockReceiptRequest' }
+        replay: { type: boolean }
     Problem:
       type: object
       required: [type, title, status, code, detail, requestId]
@@ -238,6 +295,22 @@ components:
       required: [generatedAt, items]
       properties:
         generatedAt: { type: string, format: date-time }
+        processingFailuresSinceStart:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Intentos fallidos observados por el consumidor del dashboard en esta instancia desde su arranque.
+        stockReceipts:
+          type: array
+          description: Últimas 50 recepciones procesadas por el dashboard.
+          items:
+            type: object
+            required: [receiptId, sku, quantity, updatedAt]
+            properties:
+              receiptId: { type: string, format: uuid }
+              sku: { type: string }
+              quantity: { type: integer }
+              updatedAt: { type: string, format: date-time }
         items:
           type: array
           items:
@@ -247,8 +320,16 @@ components:
               availableNow: { type: integer }
               reservationsCount: { type: integer }
               lastReservationId: { type: string, format: uuid }
-              lastStatus: { type: string }
+              lastStatus: { type: string, description: Estado de la reserva más reciente observada. }
               lastEventAt: { type: string, format: date-time }
               lastUpdatedAt: { type: string, format: date-time }
               processingDelayMs: { type: integer, format: int64 }
               stale: { type: boolean }
+              dataAgeMs: { type: integer, format: int64, minimum: 0 }
+              destination: { type: string, nullable: true, description: Destino consignado en la reserva. }
+              inventoryFulfillmentMilestone:
+                type: string
+                enum: [STOCK_RESERVED, UNKNOWN]
+                description: Hito de inventario. No representa el estado general del pedido ni el del envío.
+              orderId: { type: string, format: uuid, nullable: true }
+              orderInventoryStatus: { type: string, enum: [STOCK_RESERVED], nullable: true }

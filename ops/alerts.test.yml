@@ -4,6 +4,38 @@ rule_files:
 evaluation_interval: 1m
 
 tests:
+  - name: Error HTTP sostenido
+    interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{status="200"}'
+        values: '0+100x8'
+      - series: 'http_server_requests_seconds_count{status="503"}'
+        values: '0+20x8'
+    alert_rule_test:
+      - eval_time: 7m
+        alertname: HighErrorRate
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations:
+              summary: "Error 5xx > 5% (runbook: docs/runbook.md)"
+
+  - name: Latencia HTTP sostenida
+    interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_bucket{le="0.2"}'
+        values: '0+10x8'
+      - series: 'http_server_requests_seconds_bucket{le="1"}'
+        values: '0+95x8'
+      - series: 'http_server_requests_seconds_bucket{le="+Inf"}'
+        values: '0+100x8'
+    alert_rule_test:
+      - eval_time: 7m
+        alertname: HighP95Latency
+        exp_alerts:
+          - exp_labels: { severity: warn }
+            exp_annotations:
+              summary: "p95 > 400 ms"
+
   - name: Outbox acumulado
     interval: 1m
     input_series:
@@ -36,20 +68,22 @@ tests:
             exp_annotations:
               summary: "Mensajes en DLQ: inspeccionar antes de re-procesar"
 
-  - name: Consumidor con cola acumulada
+  - name: Consumidor con un mensaje antiguo
     interval: 1m
     input_series:
       - series: 'rabbitmq_detailed_queue_messages_ready{queue="dashboard.q"}'
-        values: '501+0x7'
+        values: '1+0x8'
+      - series: 'rabbitmq_detailed_queue_head_message_timestamp{queue="dashboard.q"}'
+        values: '1+0x8'
     alert_rule_test:
-      - eval_time: 6m
+      - eval_time: 7m
         alertname: ConsumerQueueAging
         exp_alerts:
           - exp_labels:
               severity: warn
               queue: dashboard.q
             exp_annotations:
-              summary: "Cola acumulada: el consumidor no da abasto"
+              summary: "El mensaje al frente de la cola supera 60 s"
 
   - name: Condiciones normales
     interval: 1m

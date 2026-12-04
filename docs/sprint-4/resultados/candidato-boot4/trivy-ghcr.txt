@@ -1,0 +1,8 @@
+Run: https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47201496183
+Artefacto de evidencia: 15774160329
+Referencia GHCR: ghcr.io/karinadahik/smart-inventory-deber2@sha256:6002e27066918860fdfc305989d1934a6fd0b057601191ddc5abf503a027582e
+ID de imagen validada en staging: sha256:6002e27066918860fdfc305989d1934a6fd0b057601191ddc5abf503a027582e
+Modo without VEX: 0 críticos. CVE-2026-47884 presente: False. CVE-2026-47890 presente: False.
+Spring MVC: 7.0.11
+Modo with VEX: 0 críticos. CVE-2026-47884 presente: False. CVE-2026-47890 presente: False.
+Spring MVC: 7.0.11

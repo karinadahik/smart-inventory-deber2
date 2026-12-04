@@ -1,0 +1,153 @@
+{
+    "root_group": {
+        "groups": {},
+        "checks": {
+                "query returned 200": {
+                    "path": "::query returned 200",
+                    "id": "3ba3cce8d5f75cff125e57883c074588",
+                    "passes": 30,
+                    "fails": 0,
+                    "name": "query returned 200"
+                },
+                "reservation returned 201": {
+                    "id": "6ceb5b6729c05403a175ffa08a699802",
+                    "passes": 30,
+                    "fails": 0,
+                    "name": "reservation returned 201",
+                    "path": "::reservation returned 201"
+                }
+            },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "metrics": {
+        "iterations": {
+            "count": 60,
+            "rate": 2.150102072587646
+        },
+        "inventory_200_count": {
+            "count": 30,
+            "rate": 1.075051036293823,
+            "thresholds": {
+                "count==30": false
+            }
+        },
+        "data_sent": {
+            "count": 14540,
+            "rate": 521.041402257073
+        },
+        "checks": {
+            "passes": 60,
+            "fails": 0,
+            "value": 1
+        },
+        "reservation_201_ms": {
+            "med": 21.137636,
+            "p(95)": 44.5056911,
+            "max": 100.702932,
+            "thresholds": {
+                "p(95)<400": false
+            }
+        },
+        "http_req_duration": {
+            "max": 100.702932,
+            "med": 12.8532245,
+            "p(95)": 42.369231899999996
+        },
+        "data_received": {
+            "count": 41370,
+            "rate": 1482.495379049182
+        },
+        "vus": {
+            "value": 1,
+            "min": 0,
+            "max": 1
+        },
+        "vus_max": {
+            "value": 2,
+            "min": 2,
+            "max": 2
+        },
+        "inventory_200_ms": {
+            "med": 9.231399499999998,
+            "p(95)": 11.295661899999999,
+            "max": 12.453299,
+            "thresholds": {
+                "p(95)<200": false
+            }
+        },
+        "http_req_blocked": {
+            "med": 0.0084545,
+            "p(95)": 0.015879549999999996,
+            "max": 1.760592
+        },
+        "iteration_duration": {
+            "p(95)": 243.2787361,
+            "max": 302.759981,
+            "med": 215.82800550000002
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 12.8532245,
+            "p(95)": 42.369231899999996,
+            "max": 100.702932
+        },
+        "http_reqs": {
+            "count": 60,
+            "rate": 2.150102072587646
+        },
+        "http_req_sending": {
+            "med": 0.033417,
+            "p(95)": 0.057070199999999946,
+            "max": 0.326527
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "p(95)": 0,
+            "max": 0
+        },
+        "http_req_receiving": {
+            "med": 0.8981965000000001,
+            "p(95)": 1.503804849999999,
+            "max": 2.673237
+        },
+        "checks{operation:reserve}": {
+            "passes": 30,
+            "fails": 0,
+            "thresholds": {
+                "rate==1": false
+            },
+            "value": 1
+        },
+        "http_req_connecting": {
+            "med": 0,
+            "p(95)": 0,
+            "max": 0.548827
+        },
+        "http_req_waiting": {
+            "med": 11.305098999999998,
+            "p(95)": 42.053278649999996,
+            "max": 99.076937
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 60,
+            "value": 0
+        },
+        "checks{operation:query}": {
+            "passes": 30,
+            "fails": 0,
+            "thresholds": {
+                "rate==1": false
+            },
+            "value": 1
+        },
+        "reservation_201_count": {
+            "count": 30,
+            "rate": 1.075051036293823,
+            "thresholds": {
+                "count==30": false
+            }
+        }
+    }
+}

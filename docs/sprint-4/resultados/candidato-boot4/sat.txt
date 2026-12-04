@@ -1,0 +1,26 @@
+PASS  SAT-0 recepcion => 201
+PASS  SAT-0 recepcion => 200
+PASS  SAT-0 mismo ID al repetir recepcion
+PASS  SAT-0 stock fisico aumenta una vez
+PASS  SAT-0 dashboard recibio evento de stock
+PASS  SAT-1 GET inventory => 200
+PASS  SAT-1 pagina y cantidades por lote
+PASS  SAT-2a sin X-Api-Key => 401
+PASS  SAT-2b ops-console sin scope reserve => 403
+PASS  SAT-3 POST reservations => 201
+PASS  SAT-3 FEFO excluye el lote vencido y distribuye 35 unidades
+PASS  SAT-3 actualizacion de stock reservado
+PASS  SAT-4a replay => 200
+PASS  SAT-4b misma reservationId
+PASS  SAT-4c cabecera Idempotent-Replay
+PASS  SAT-4d stock reservado por lote sin cambios
+PASS  SAT-5 stock insuficiente => 409
+PASS  SAT-5b code INSUFFICIENT_STOCK
+PASS  SAT-5c saldo intacto
+PASS  SAT-6 dashboard refleja reserva vigente y demora
+PASS  SAT-7a nueva reserva SKU-2002
+PASS  SAT-7b sugerencia OPEN para SKU-2002
+PASS  SAT-7c una sola sugerencia abierta (sin duplicados)
+PASS  SAT-8a approve => 200
+PASS  SAT-8b approve repetido => 409
+SAT completado: 2026-12-03T20:59:05Z

@@ -1,0 +1,5 @@
+{"alertname": "DeadLetterQueueNotEmpty", "status": "firing", "receivedBy": "local-evidence"}
+{"alertname": "HighErrorRate", "status": "firing", "receivedBy": "local-evidence"}
+{"alertname": "HighP95Latency", "status": "firing", "receivedBy": "local-evidence"}
+{"alertname": "ConsumerQueueAging", "status": "firing", "receivedBy": "local-evidence"}
+{"alertname": "PipelineFailure", "status": "firing", "receivedBy": "local-evidence"}

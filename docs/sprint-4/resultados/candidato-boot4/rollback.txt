@@ -1,0 +1,15 @@
+2026-12-03T20:58:38.2187244Z Stable artifact: sha256:cbe86dba4771fed6e0873b98986c9b21ac72bada74e5769ebd01a3a6aee63986
+2026-12-03T20:58:59.5705471Z Stable artifact passed health
+2026-12-03T20:59:05.5657758Z Stock before candidate: [{"lotCode":"L-A","physical":40,"reserved":10},{"lotCode":"L-B","physical":30,"reserved":30},{"lotCode":"L-C","physical":110,"reserved":0},{"lotCode":"L-OLD","physical":20,"reserved":0}]
+2026-12-03T20:59:05.7354933Z Generated credentials absent from application logs
+2026-12-03T20:59:06.0847801Z Jaeger receipt trace: 1bb5253644bf63dcf881e2003cc78c31
+2026-12-03T20:59:09.0474314Z Prometheus observed one real retry and dashboard applied receipt 0e78e406-1213-418a-979c-251d393c2db0 once
+2026-12-03T21:00:23.1876290Z Prometheus DLQ alert reached the local receiver before synthetic tests
+2026-12-03T21:00:25.2329168Z Promtool rule test exit code: 0
+2026-12-03T21:01:20.7284950Z ZAP passive exit code: 0
+2026-12-03T21:01:29.5803218Z Promotion blocked by HTTP health check: sha256:32d1be7b08cc73c59dff97b9be01281708b564172af494a30cf7c84e573d4c55
+2026-12-03T21:01:37.4683694Z Stable artifact restored: sha256:cbe86dba4771fed6e0873b98986c9b21ac72bada74e5769ebd01a3a6aee63986
+2026-12-03T21:01:37.4838484Z Stock after rollback: [{"lotCode":"L-A","physical":40,"reserved":10},{"lotCode":"L-B","physical":30,"reserved":30},{"lotCode":"L-C","physical":110,"reserved":0},{"lotCode":"L-OLD","physical":20,"reserved":0}]
+2026-12-03T21:01:37.4990563Z PASS: stable image, health and stock verified after rollback
+2026-12-03T21:02:30.5057692Z Authenticated passive ZAP inventory GET: direct=401 new_successes=1 exit=0
+2026-12-03T21:08:39.1939450Z Prometheus queue aging alert reached the local receiver

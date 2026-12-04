@@ -1,0 +1,5 @@
+{"alertname": "ConsumerQueueAging", "status": "firing", "receivedBy": "local-evidence", "source": "synthetic-transport-lab"}
+{"alertname": "HighErrorRate", "status": "firing", "receivedBy": "local-evidence", "source": "synthetic-transport-lab"}
+{"alertname": "HighP95Latency", "status": "firing", "receivedBy": "local-evidence", "source": "synthetic-transport-lab"}
+{"alertname": "PipelineFailure", "status": "firing", "receivedBy": "local-evidence", "source": "synthetic-transport-lab"}
+{"alertname": "DeadLetterQueueNotEmpty", "status": "firing", "receivedBy": "local-evidence", "source": "synthetic-transport-lab"}

@@ -44,10 +44,28 @@ en produccion.
 - [Resultado JSON de la ejecución](k6-baseline.json)
 - [Script de lectura](../../../scripts/k6/inventory-read.js)
 
-## Medición pendiente de reservas
+## Medición controlada de consultas y reservas
 
-SAT-10 fija p95 < 200 ms para consultas y < 400 ms para reservas. El p95 histórico de GET fue 18,73 ms con 30 solicitudes. El comando de reserva sigue pendiente de medición.
+SAT-10 fija p95 < 200 ms para consultas y < 400 ms para reservas. El ensayo del 3 de diciembre de 2026 usó la rama local de cierre sobre `6161a9f4`, Java 21, PostgreSQL 16, RabbitMQ 3.13 y k6 0.54.0. Los servicios se ejecutaron en una red descartable con la semilla V9000.
 
-1. Con autorización, usar una instancia aislada con una base descartable, lotes vigentes y stock suficiente para el número fijado de reservas. Registrar el SHA, el entorno y la configuración.
-2. Usar la petición de [`perf/reserve.js`](../../../perf/reserve.js) como referencia. Empezar con un usuario virtual, 30 reservas de una unidad, una pausa entre operaciones y una clave de idempotencia nueva por solicitud. Ejecutar las consultas GET por separado.
-3. Reportar p50, p95, throughput y conteo de respuestas. Calcular latencia por separado para GET 200 y reserva 201. Registrar 409, 429 y otros errores como resultados separados. Si no se completa la muestra de reservas exitosas, conservar el tamaño real y explicar la limitación.
+| Operación | Respuestas exitosas | p50 | p95 | Objetivo |
+|---|---:|---:|---:|---:|
+| Consulta HTTP 200 | 30/30 | 5,32 ms | 7,63 ms | < 200 ms |
+| Reserva HTTP 201 | 30/30 | 8,87 ms | 31,56 ms | < 400 ms |
+
+Cada fase usó un usuario virtual, 30 iteraciones y pausa de 200 ms. La fase de reservas comenzó a los 21 segundos y cada comando reservó una unidad con una clave nueva. El total fue de 60 peticiones, 0 fallos y 2,18 solicitudes/s sobre la duración total, incluida la espera entre fases. Los datos describen una carga ligera local. [Reporte original de k6](k6-sat10-laboratorio.json)
+
+SHA-256 del JAR medido: `957d88f2dfd24c2e537159bc77f203b4c42432f6df6609ef219a48d6b36219be`. El ensayo se hizo antes de habilitar las observaciones AMQP en la última compilación local.
+
+## Repetición sobre el candidato final
+
+El 3 de diciembre de 2026, `scripts/verify-release-lab.ps1 -Image smart-inventory-final-lab:verified` ejecutó k6 0.54.0 en la red aislada después del rollback a la imagen `sha256:3efc9e75e2a2153b878ab3830795d7c0f6e1eb438d849fcbba7e81f588e7f589`. Se usó V9000 y 1 usuario virtual activo por fase.
+
+| Operación | Solicitudes | p50 | p95 | Objetivo p95 |
+|---|---:|---:|---:|---:|
+| GET inventario | 30 HTTP 200 | 9,45 ms | 11,89 ms | < 200 ms |
+| POST reservas | 30 HTTP 201 | 21,31 ms | 37,92 ms | < 400 ms |
+
+Duración total 27,8 s, incluyendo la espera entre fases. Throughput global 2,16 solicitudes/s. Cero respuestas 409, 429 u otros errores durante la carga. SAT tuvo verificaciones separadas de 409. El muestreo de throttling y las pruebas de los limitadores se registran aparte. [JSON final de k6](candidato-final/k6.json) · [Consola](candidato-final/k6-console.txt)
+
+Para repetirlo, preparar un laboratorio nuevo y ejecutar [`perf/reserve.js`](../../../perf/reserve.js) con `BASE_URL`, un `RUN_ID` único y `DISPOSABLE_LAB=yes`. El script solo incorpora HTTP 200 y 201 a las latencias correspondientes. Cualquier otro código incumple la comprobación de éxito de esa operación.

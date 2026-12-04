@@ -1,0 +1,25 @@
+[INFO] You have 0 Checkstyle violations.
+[INFO] Running ec.usfq.smartinventory.config.ListenerRetryPolicyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.128 s -- in ec.usfq.smartinventory.config.ListenerRetryPolicyTest
+[INFO] Running ec.usfq.smartinventory.contract.OpenApiCompatibilityTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.237 s -- in ec.usfq.smartinventory.contract.OpenApiCompatibilityTest
+[INFO] Running ec.usfq.smartinventory.contract.OpenApiContractTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.263 s -- in ec.usfq.smartinventory.contract.OpenApiContractTest
+[INFO] Running ec.usfq.smartinventory.domain.FefoAllocationPolicyTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in ec.usfq.smartinventory.domain.FefoAllocationPolicyTest
+[INFO] Running ec.usfq.smartinventory.domain.ReorderPointRuleTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in ec.usfq.smartinventory.domain.ReorderPointRuleTest
+[INFO] Running ec.usfq.smartinventory.ratelimit.RateLimiterComparisonTest
+token-bucket legitimate blocked 25/50, abusive blocked 90/140
+fixed-window legitimate blocked 0/50, abusive blocked 90/140
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in ec.usfq.smartinventory.ratelimit.RateLimiterComparisonTest
+[INFO] Running ec.usfq.smartinventory.web.HttpErrorMappingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.527 s -- in ec.usfq.smartinventory.web.HttpErrorMappingTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Running ec.usfq.smartinventory.MessagingFlowIT
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 34.94 s -- in ec.usfq.smartinventory.MessagingFlowIT
+[INFO] Running ec.usfq.smartinventory.ReservationFlowIT
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.383 s -- in ec.usfq.smartinventory.ReservationFlowIT
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-03T01:58:33-05:00

@@ -2,11 +2,18 @@
 
 **Última publicación:** [GitHub Releases/latest](https://github.com/karinadahik/smart-inventory-deber2/releases/latest). Las entradas numeradas describen cortes históricos y no se reescriben al publicar versiones posteriores.
 
+## v1.1.0 · candidato sin publicar
+
+- Recepción idempotente, reserva FEFO, proyección de pedido y reposición. Evolución compatible del contrato v1, verificada por pruebas.
+- Reintentos y DLQ reproducidos, rollback sobre PostgreSQL conservado, métricas y trazas correlacionadas.
+- Migración a Spring Boot 4.0.10 sobre Java 21. Validación por digest con Trivy con y sin VEX y staging SAT/DAST.
+- Referencia técnica `8415482`. El [PR #15](https://github.com/karinadahik/smart-inventory-deber2/pull/15) identifica la cabecera documental y sus checks. [CI de referencia](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47401316727) · [Notas de promoción](RELEASE_NOTES.md).
+
 ## Actualización documental posterior a v1.0.2
 
 - PR [#11](https://github.com/karinadahik/smart-inventory-deber2/pull/11): SAT-9 PASS con evidencia de recuperación de RabbitMQ y Outbox.
 - DAST documentado: 2 alertas bajas inicialmente y 0 en el segundo análisis.
-- SAT-10 integral, prueba de DLQ y rollback persistente permanecen pendientes.
+- Ese corte todavía no incluía la evidencia posterior de SAT-10, DLQ y rollback con base conservada.
 
 ## [v1.0.2] - Publicada el 26-11-2026
 
@@ -14,7 +21,7 @@
 - Completada la documentación SAT y triaje DAST sin atribuir resultados no ejecutados.
 - Incorporados esquemas versionados `suggestion-opened` y `suggestion-approved`; sin declarar consumidores no implementados.
 - PR [#10](https://github.com/karinadahik/smart-inventory-deber2/pull/10), commit `f3884bf`, [release](https://github.com/karinadahik/smart-inventory-deber2/releases/tag/v1.0.2) y [CI del tag](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/45897569340) aprobados.
-- **Límites pendientes:** SAT-9, SAT-10 integral, rollback persistente, grabación de demo, cobertura cuantificada y notificaciones reales de alertas.
+- **Límites de ese corte:** SAT-9, SAT-10 integral, rollback persistente, grabación de demo, cobertura cuantificada y notificaciones reales de alertas.
 
 ## [v1.0.1] - Publicada el 26-11-2026
 

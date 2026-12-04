@@ -1,3 +1,18 @@
 services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?missing_staging_database_password}"
+  rabbitmq:
+    environment:
+      RABBITMQ_DEFAULT_USER: inventory-staging
+      RABBITMQ_DEFAULT_PASS: "${RABBIT_PASSWORD:?missing_staging_broker_password}"
   app:
     image: "${STAGING_IMAGE:?missing_image_reference}"
+    environment:
+      DB_PASSWORD: "${DB_PASSWORD:?missing_staging_database_password}"
+      RABBIT_USER: inventory-staging
+      RABBIT_PASSWORD: "${RABBIT_PASSWORD:?missing_staging_broker_password}"
+      OPS_API_KEY: "${OPS_KEY:?missing_staging_ops_key}"
+      FULFILLMENT_API_KEY: "${FULFILLMENT_KEY:?missing_staging_fulfillment_key}"
+      PURCHASING_API_KEY: "${PURCHASING_KEY:?missing_staging_purchasing_key}"
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/lab

@@ -1,0 +1,10 @@
+{
+  "Id": "sha256:3efc9e75e2a2153b878ab3830795d7c0f6e1eb438d849fcbba7e81f588e7f589",
+  "RepoDigests": [
+    "smart-inventory-final-lab@sha256:3efc9e75e2a2153b878ab3830795d7c0f6e1eb438d849fcbba7e81f588e7f589"
+  ],
+  "RepoTags": [
+    "smart-inventory-final-lab:verified"
+  ],
+  "User": "app"
+}

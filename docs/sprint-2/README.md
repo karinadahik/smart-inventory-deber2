@@ -1,5 +1,9 @@
 # Sprint 2 — Implementación vertical, eventos y pruebas
 
+## Reconstrucción documental del 3 de diciembre de 2026
+
+El recorrido verificable del candidato incluye recepción, consulta, reserva y proyección de pedido. Consultar el [SAT y su evidencia](../sat.md) y los [contratos de evento](../events/README.md). La actualización se preparó para la entrega actual. Las revisiones y retrospectivas históricas conservan la evidencia disponible.
+
 **Tipo de documento:** reconstrucción técnica a partir del código, pruebas y evidencias posteriores. No sustituye un acta histórica de cierre del Sprint 2.
 
 ## Objetivo (según consigna)
@@ -21,7 +25,7 @@ Los contratos `replenishment.suggestion-opened` y `replenishment.suggestion-appr
 ## Qué está probado y qué no
 
 - [`ci.yml`](../../.github/workflows/ci.yml) ejecuta `mvn -B verify`; se verificó el **éxito del pipeline de PR #8 y de `main`** en las ejecuciones enlazadas desde el README. Eso sustenta compilación y suite configurada, **no una afirmación sobre resultados aislados de cada test si no se consulta su reporte**.
-- El registro original de Sprint 3 recoge 14 verificaciones PASS de SAT-1 a SAT-8. Posteriormente, SAT-9 se ejecutó en laboratorio y obtuvo PASS ([evidencia](../sprint-4/resultados/SAT9_ejecucion.txt)). SAT-10 integral continúa pendiente.
+- El registro original de Sprint 3 recoge 14 verificaciones PASS de SAT-1 a SAT-8. Posteriormente, SAT-9 se ejecutó en laboratorio y obtuvo PASS ([evidencia](../sprint-4/resultados/SAT9_ejecucion.txt)). El candidato posterior dispone de [resultados adicionales de aceptación y recuperación](../sprint-4/resultados/cierre-tecnico/RESUMEN.md).
 - Las pruebas de integración `ReservationFlowIT` desactivan la publicación a RabbitMQ: validan persistencia/Outbox, no un ciclo real de reintentos/DLQ ante fallos.
 
 ## Cierre documental retrospectivo

@@ -1,0 +1,11 @@
+2026-12-03T06:58:16.9103091Z Stable artifact: sha256:ee7ff9b80150df8594e758c85aa48a29faf2e74d50d1c01249382583b450cb83
+2026-12-03T06:58:45.9053461Z Stable artifact passed health
+2026-12-03T06:58:49.5810461Z Stock before candidate: [{"lotCode":"L-A","physical":40,"reserved":10},{"lotCode":"L-B","physical":30,"reserved":30},{"lotCode":"L-C","physical":110,"reserved":0},{"lotCode":"L-OLD","physical":20,"reserved":0}]
+2026-12-03T06:58:49.6910700Z Generated credentials absent from application logs
+2026-12-03T06:58:49.9196649Z Jaeger receipt trace: 7d694986a714ec6a18f6504c38b043bf
+2026-12-03T06:58:51.0555508Z Promtool rule test exit code: 0
+2026-12-03T07:02:08.4358013Z ZAP passive exit code: 0
+2026-12-03T07:02:18.2559386Z Promotion blocked by HTTP health check: sha256:abcd07f9321d5f961e6da103e37defc2098393d01789a0964f6afc4054117e16
+2026-12-03T07:02:28.8468013Z Stable artifact restored: sha256:ee7ff9b80150df8594e758c85aa48a29faf2e74d50d1c01249382583b450cb83
+2026-12-03T07:02:28.8483597Z Stock after rollback: [{"lotCode":"L-A","physical":40,"reserved":10},{"lotCode":"L-B","physical":30,"reserved":30},{"lotCode":"L-C","physical":110,"reserved":0},{"lotCode":"L-OLD","physical":20,"reserved":0}]
+2026-12-03T07:02:28.8628014Z PASS: stable image, health and stock verified after rollback
