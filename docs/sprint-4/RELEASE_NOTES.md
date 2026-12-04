@@ -1,5 +1,11 @@
 # Smart Inventory - Notas de version
 
+## v1.1.0 · borrador académico
+
+Candidato de [PR #15](https://github.com/karinadahik/smart-inventory-deber2/pull/15), con [changelog](CHANGELOG.md), [evidencias](../evidencias-finales/INDICE.md) y [procedimiento de promoción](../ESTADO_CONTINUACION.md). El corte técnico `8415482` pasó siete checks. Se verifica nuevamente el SHA de cabecera antes de la revisión independiente.
+
+Antes de etiquetar, comprobar el CI del SHA integrado en `main` y la configuración efectiva de `production-approval`. El workflow del tag genera su propio digest. Validar ese digest, el escaneo, la salud, SAT y DAST antes de aprobar la publicación. El rollback ensayado restaura la imagen estable y comprueba el stock en la misma base de laboratorio.
+
 ## Corte técnico validado: v1.0.2 — 26-11-2026 (ver [último release](https://github.com/karinadahik/smart-inventory-deber2/releases/latest))
 
 [Release `v1.0.2`](https://github.com/karinadahik/smart-inventory-deber2/releases/tag/v1.0.2) · Commit `f3884bf` · [CI de publicación aprobada](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/45897569340) · [PR correctivo #10](https://github.com/karinadahik/smart-inventory-deber2/pull/10).

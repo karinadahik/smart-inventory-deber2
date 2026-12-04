@@ -46,3 +46,14 @@ La Definition of Done exige contrato compatible, pruebas reproducibles, evidenci
 [Historial de los sprints](ENTREGA_Y_RUBRICA.md) · [Guion de demostración](DEMO_FINAL_10_12_MIN.md)
 
 Las tareas T1 a T4 se verificaron en el nuevo laboratorio con 25 comprobaciones SAT y pruebas de contrato de Spring y RabbitMQ. El [cierre técnico](sprint-4/resultados/cierre-tecnico/RESUMEN.md) enlaza las pruebas, el informe de operación y el [PR #15](https://github.com/karinadahik/smart-inventory-deber2/pull/15) del corte remoto. La actualización del backlog es una reconstrucción del cierre actual. La revisión humana y las actas conservan su estado histórico.
+
+## Reconstrucción retrospectiva de las revisiones por sprint
+
+Los resultados y aprendizajes se reconstruyen a partir de los artefactos disponibles. La revisión técnica indicada identifica lo que se puede evaluar hoy. Las actas y participantes solo se atribuyen cuando existe un registro original.
+
+| Sprint y objetivo | Backlog y resultado verificable | Revisión técnica y aprendizaje |
+|---|---|---|
+| [1. Requisitos, arquitectura y contratos](sprint-1/README.md) | Priorizar US-01 a US-04, modelar lotes y definir HTTP y eventos. El bootstrap `d7f253b` aporta contrato, código, esquema y pruebas. | Contrastar las historias con OpenAPI y los ADR. Fijar ejemplos y errores temprano reduce ambigüedad. Acta original sin localizar. |
+| [2. Implementación vertical](sprint-2/README.md) | T1/T2, consulta y reserva FEFO, persistencia y Outbox. El recorrido inicial se puede inspeccionar en `d7f253b`; la recepción idempotente del candidato llegó después en `f4e3c0f`. | Revisar reserva, transacción y contrato mediante pruebas. Separar el commit de negocio de la entrega asíncrona obliga a probar ambos límites. Acta original sin localizar. |
+| [3. CI/CD y resiliencia](sprint-3/README.md) | T3 y comprobaciones transversales de SAT, DAST, colas y rate limiting. `d467f7e` conserva el cierre técnico y capturas; el análisis ZAP posterior a las correcciones tiene 120 PASS. | Comparar bloqueo y recuperación del pipeline, hallazgos y mitigación. [Cierre original](sprint-3/CIERRE.md). Se conserva la diferencia entre revisión técnica y acta de ceremonia. |
+| [4. Operación y versiones](sprint-4/README.md) | T4 y requisitos de frescura, métricas, trazas, rendimiento y release. `10d4e92` aporta observabilidad y [PR #8](https://github.com/karinadahik/smart-inventory-deber2/pull/8) integra `v1.0.0`. | Mostrar métricas, p95 y trazas. La [retrospectiva versionada](sprint-4/RETROSPECTIVA.md) registra el aprendizaje sobre métricas de cola, configuración OTLP y dispersión de evidencias. |

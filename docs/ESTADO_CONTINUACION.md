@@ -1,7 +1,7 @@
 # Estado de continuación
 
-- Último commit evaluable: `0a35e1717c7f56ab9ec331c2e016d9d254654fa2`, rama `feature/final-compliance-smart-inventory`, [PR #15](https://github.com/karinadahik/smart-inventory-deber2/pull/15).
-- Completado: estimación 9,42/10. [CI 47211739765](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47211739765), siete checks aprobados, 47 pruebas Maven, Checkstyle sin infracciones y Trivy con cero críticas con y sin VEX. Se conservan 29 capturas.
+- Referencia de código y ensayo: `841548206c58ce7186f3cd377a0cf0167366ee1d`, rama `feature/final-compliance-smart-inventory`, [PR #15](https://github.com/karinadahik/smart-inventory-deber2/pull/15).
+- Completado: estimación 9,45/10. [CI 47401316727](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47401316727), siete checks aprobados, 47 pruebas Maven, Checkstyle sin infracciones y Trivy con cero críticas con y sin VEX. Se conservan 29 capturas.
 - Cierre documental versionado: `ENTREGA_FINAL.md`, `DEMO_FINAL_10_12_MIN.md` y este registro. Son material de defensa y seguimiento del corte técnico. [Checks de la cabecera](https://github.com/karinadahik/smart-inventory-deber2/pull/15/checks).
 - Bloqueo: PR abierto y bloqueado. Ruleset 28676714 activo y sin bypass. La consulta de colaboradores y revisiones no identificó un revisor independiente autorizado. `v1.1.0` no existe. Falta la aprobación efectiva de `production-approval`.
 - Siguiente acción del propietario: proporcionar el usuario de GitHub de una persona independiente de la autoría. Debe aceptar acceso Write si aún carece de él. Designarla en `production-approval` con revisión requerida, impedir autoaprobaciones y mantener la restricción de tags `v*`. Confirmar los controles efectivos antes de iniciar la promoción.

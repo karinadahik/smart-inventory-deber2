@@ -2,12 +2,12 @@
 
 **Última publicación:** [GitHub Releases/latest](https://github.com/karinadahik/smart-inventory-deber2/releases/latest). Las entradas numeradas describen cortes históricos y no se reescriben al publicar versiones posteriores.
 
-## Candidato local sin publicar
+## v1.1.0 · candidato sin publicar
 
-- Recepción idempotente, pedido de inventario y proyección de recepción.
-- Reproceso DLQ y recuperación de dependencias verificados en contenedores descartables.
-- Artefacto identificado, rollback con base conservada, trazas y gates de seguridad.
-- La publicación permanece pendiente del resultado del gate de imagen y de la revisión autorizada del candidato.
+- Recepción idempotente, reserva FEFO, proyección de pedido y reposición. Evolución compatible del contrato v1, verificada por pruebas.
+- Reintentos y DLQ reproducidos, rollback sobre PostgreSQL conservado, métricas y trazas correlacionadas.
+- Migración a Spring Boot 4.0.10 sobre Java 21. Validación por digest con Trivy con y sin VEX y staging SAT/DAST.
+- Referencia técnica `8415482`. El [PR #15](https://github.com/karinadahik/smart-inventory-deber2/pull/15) identifica la cabecera documental y sus checks. [CI de referencia](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47401316727) · [Notas de promoción](RELEASE_NOTES.md).
 
 ## Actualización documental posterior a v1.0.2
 

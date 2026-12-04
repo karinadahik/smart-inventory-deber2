@@ -142,7 +142,7 @@ Fuentes: [verificación local](sprint-4/VERIFICACION_RELEASE_LOCAL.md), [resilie
 | 8.07 | Reviews y retrospectivas históricas faltantes | NO VERIFICADO | NO VERIFICADO | Registros de sprints | Actas auténticas |
 | 8.08 | Ramas, PR e historial | COMPLETO | COMPLETO | Git local y PR #14 | — |
 | 8.09 | ADR y alternativas | COMPLETO | COMPLETO | ADR 0001–0004 | — |
-| 8.10 | Release final y demo | PARCIAL | PARCIAL | Guion y release v1.0.2 | Release del candidato y presentación en vivo |
+| 8.10 | Release final y demo | PARCIAL | PARCIAL | Guion de 11:30, ensayo real de SAT y rollback y release v1.0.2 | Release del candidato y presentación en vivo |
 
 ## Estimación académica
 
@@ -157,10 +157,10 @@ Resultado por filas: 83 completas, 15 parciales, 0 faltantes, 1 no verificada y 
 | CI/CD y DevSecOps | 1,5 | 1,40 | 1,40 | Checks, reglas de main y Trivy por digest | 0,10 por aprobación efectiva y promoción |
 | Observabilidad y operación | 1,0 | 1,00 | 1,00 | Prometheus, Jaeger, alerta local y aviso de Actions | 0,00. Destino externo sin confirmar |
 | Calidad de implementación | 1,0 | 1,00 | 1,00 | Checkstyle, CPD, ADR y pruebas | 0,00 |
-| Gestión de proyecto y versiones | 1,0 | 0,75 | 0,75 | Cuatro registros, releases previos y guion | 0,25 por actas, demo y release del candidato |
-| **Total** | **10,0** | **9,35** | **9,42** | **Estimación provisional** | **0,58** |
+| Gestión de proyecto y versiones | 1,0 | 0,75 | 0,78 | Cuatro registros, releases previos y ensayo técnico de la demo | 0,22 por actas, presentación y release del candidato |
+| **Total** | **10,0** | **9,35** | **9,45** | **Estimación provisional** | **0,55** |
 
-La revisión de la consigna original recupera 0,05 en pruebas y aceptación: el DAST en staging con cuenta y datos de prueba ya está acreditado. Extenderlo a cada ruta sería una ampliación de cobertura. Los tres errores de reposición comprobados recuperan 0,02 en APIs y contratos. Una revisión independiente vinculada a la trazabilidad, la integración y la publicación aprobada permiten estimar hasta 9,72 si conservan los gates vigentes. Las actas históricas, la demostración en vivo y los límites técnicos conservan su evaluación.
+La revisión de la consigna original recupera 0,05 en pruebas y aceptación: el DAST en staging con cuenta y datos de prueba ya está acreditado. Extenderlo a cada ruta sería una ampliación de cobertura. Los tres errores de reposición comprobados recuperan 0,02 en APIs y contratos. Una revisión independiente vinculada a la trazabilidad, la integración y la publicación aprobada permiten estimar hasta 9,75 si conservan los gates vigentes. El ensayo reproducible de la demostración añade 0,03 al bloque de gestión de proyecto y versiones. El criterio 8.10 sigue parcial hasta la presentación y publicación. [Registro del ensayo](DEMO_FINAL_10_12_MIN.md#resultado-observado-del-ensayo-del-4-de-diciembre-de-2026).
 ### Criterios abiertos y tipo de intervención
 
 La columna **Prueba disponible** indica qué parte del criterio ya tiene respaldo. «Técnica» corresponde a una corrección o comprobación que aún afecta el cumplimiento. «Persona» identifica una aprobación, configuración del propietario o evidencia histórica que el código no puede aportar.
@@ -182,4 +182,4 @@ La columna **Prueba disponible** indica qué parte del criterio ya tiene respald
 | `8.04` | Obligatorio | Evidencias de Sprint 3, CI y rollback | — | Revisión y gobernanza | — |
 | `8.06` | Obligatorio | Evidencias Sprint 4, k6 y observabilidad | Gates del candidato | Presentación y autorización release | — |
 | `8.07` | Obligatorio | Registros existentes de los cuatro sprints | — | Aportar reviews y retrospectivas auténticas faltantes | — |
-| `8.10` | Obligatorio | Guion 10–12 minutos y releases históricos | Verificar candidato publicado | Aprobar release y realizar demo | Grabar video |
+| `8.10` | Obligatorio | Guion de 11:30 ensayado en laboratorio y releases históricos | Verificar candidato publicado | Aprobar release y realizar demo | Grabar video |
