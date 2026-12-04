@@ -6,7 +6,7 @@ Fuentes: [verificación local](sprint-4/VERIFICACION_RELEASE_LOCAL.md), [resilie
 
 ## Requisitos y trazabilidad
 
-| ID | Requisito | Estado anterior | Estado actual | Evidencia | Pendiente |
+| ID | Requisito | Estado anterior | Estado actual | Evidencia | Alcance o referencia |
 |---|---|---|---|---|---|
 | 1.01 | Problema y alcance | COMPLETO | COMPLETO | README | — |
 | 1.02 | Historias y criterios | COMPLETO | COMPLETO | Backlog y SAT | — |
@@ -19,11 +19,11 @@ Fuentes: [verificación local](sprint-4/VERIFICACION_RELEASE_LOCAL.md), [resilie
 | 1.09 | Dashboard, pedido y frescura | PARCIAL | COMPLETO | SAT-6 e IT | — |
 | 1.10 | NFR de seguridad, disponibilidad y rendimiento | PARCIAL | COMPLETO | Recuperación, k6 y ambos escaneos críticos del candidato GHCR | Laboratorio y carga ligera |
 | 1.11 | Desglose en tareas | FALTANTE | COMPLETO | Backlog final | Registro histórico de tareas aparte |
-| 1.12 | Trazabilidad completa | PARCIAL | PARCIAL | Backlog final y PR #14 | Revisión humana del candidato actual |
+| 1.12 | Trazabilidad completa | PARCIAL | PARCIAL | Backlog final y PR #14 | [Estado del proyecto](ENTREGA_FINAL.md#estado-del-proyecto) |
 
 ## APIs y contratos
 
-| ID | Requisito | Estado anterior | Estado actual | Evidencia | Pendiente |
+| ID | Requisito | Estado anterior | Estado actual | Evidencia | Alcance o referencia |
 |---|---|---|---|---|---|
 | 2.01 | GET inventario | COMPLETO | COMPLETO | SAT-1 e IT | — |
 | 2.02 | POST reservas | COMPLETO | COMPLETO | SAT-3/4/5 | — |
@@ -42,7 +42,7 @@ Fuentes: [verificación local](sprint-4/VERIFICACION_RELEASE_LOCAL.md), [resilie
 
 ## Mensajería y patrones
 
-| ID | Requisito | Estado anterior | Estado actual | Evidencia | Pendiente |
+| ID | Requisito | Estado anterior | Estado actual | Evidencia | Alcance o referencia |
 |---|---|---|---|---|---|
 | 3.01 | Exchange, routing, colas y bindings | COMPLETO | COMPLETO | RabbitConfig e IT | — |
 | 3.02 | Productor y consumidores de reservas | COMPLETO | COMPLETO | MessagingFlowIT | — |
@@ -60,7 +60,7 @@ Fuentes: [verificación local](sprint-4/VERIFICACION_RELEASE_LOCAL.md), [resilie
 
 ## Pruebas y aceptación
 
-| ID | Requisito | Estado anterior | Estado actual | Evidencia | Pendiente |
+| ID | Requisito | Estado anterior | Estado actual | Evidencia | Alcance o referencia |
 |---|---|---|---|---|---|
 | 4.01 | FEFO y casos límite | COMPLETO | COMPLETO | FefoAllocationPolicyTest | — |
 | 4.02 | Regla de reposición | COMPLETO | COMPLETO | ReorderPointRuleTest | — |
@@ -78,7 +78,7 @@ Fuentes: [verificación local](sprint-4/VERIFICACION_RELEASE_LOCAL.md), [resilie
 
 ## CI/CD y DevSecOps
 
-| ID | Requisito | Estado anterior | Estado actual | Evidencia | Pendiente |
+| ID | Requisito | Estado anterior | Estado actual | Evidencia | Alcance o referencia |
 |---|---|---|---|---|---|
 | 5.01 | PR, main, gates y ejecución | PARCIAL | PARCIAL | PR #15, siete checks del candidato Boot 4 y reglas efectivas de main. | El corte nuevo todavía no está integrado en main. |
 | 5.02 | Lint y formato | COMPLETO | COMPLETO | Checkstyle y Maven | — |
@@ -86,18 +86,18 @@ Fuentes: [verificación local](sprint-4/VERIFICACION_RELEASE_LOCAL.md), [resilie
 | 5.04 | Escaneo de secretos | COMPLETO | COMPLETO | Gitleaks local | Distinguir historial y árbol actual |
 | 5.05 | SAST, SCA, política y excepciones | PARCIAL | COMPLETO | CodeQL, política SARIF, SCA y gate del digest en Actions 47201496183 | — |
 | 5.06 | Protección de main | FALTANTE | COMPLETO | Ruleset 28676714 activo y cuatro reglas efectivas verificadas | — |
-| 5.07 | Revisión humana de PR | PARCIAL | PARCIAL | PR #14 histórico | Aprobación del candidato |
+| 5.07 | Revisión de código y aprobación del Pull Request | PARCIAL | PARCIAL | PR #14 histórico | [Estado del proyecto](ENTREGA_FINAL.md#estado-del-proyecto) |
 | 5.08 | Imagen no privilegiada e identidad | COMPLETO | COMPLETO | Docker build e identidad local | — |
 | 5.09 | SBOM y escaneo de imagen | PARCIAL | COMPLETO | CycloneDX y dos reportes Trivy del digest GHCR, cero críticos | — |
 | 5.10 | Reproducibilidad e inmutabilidad | PARCIAL | PARCIAL | Bases Docker fijadas por digest, dependencias Maven gestionadas, build y restauración del mismo artefacto por identidad. | No se compararon builds independientes. Los paquetes apt siguen sin fijarse. El digest de GHCR se verificó con y sin VEX. |
 | 5.11 | Staging, migración, health, SAT y DAST | PARCIAL | COMPLETO | Staging del PR con la misma identidad retestada al obtener el digest GHCR | Staging temporal y aislado |
-| 5.12 | Aprobación de release | FALTANTE | PARCIAL | production-approval restringido a tags v* | Revisor independiente y aprobación auténtica |
+| 5.12 | Aprobación de release | FALTANTE | PARCIAL | production-approval restringido a tags v* | [Estado del proyecto](ENTREGA_FINAL.md#estado-del-proyecto) |
 | 5.13 | Rollback de despliegue | PARCIAL | COMPLETO | Rollback local | Ensayo con DB conservada |
 | 5.14 | SemVer y changelog | COMPLETO | COMPLETO | Tags históricos y changelog local | — |
 
 ## Observabilidad y operación
 
-| ID | Requisito | Estado anterior | Estado actual | Evidencia | Pendiente |
+| ID | Requisito | Estado anterior | Estado actual | Evidencia | Alcance o referencia |
 |---|---|---|---|---|---|
 | 6.01 | Logs estructurados | COMPLETO | COMPLETO | Log de recepción | — |
 | 6.02 | Correlación y redacción | PARCIAL | COMPLETO | Búsqueda de credenciales de laboratorio | — |
@@ -116,7 +116,7 @@ Fuentes: [verificación local](sprint-4/VERIFICACION_RELEASE_LOCAL.md), [resilie
 
 ## Calidad
 
-| ID | Requisito | Estado anterior | Estado actual | Evidencia | Pendiente |
+| ID | Requisito | Estado anterior | Estado actual | Evidencia | Alcance o referencia |
 |---|---|---|---|---|---|
 | 7.01 | Arquitectura y capas | COMPLETO | COMPLETO | README y ADR 0001 | — |
 | 7.02 | Errores y validaciones | COMPLETO | COMPLETO | IT HTTP y SAT | — |
@@ -131,7 +131,7 @@ Fuentes: [verificación local](sprint-4/VERIFICACION_RELEASE_LOCAL.md), [resilie
 
 ## Gestión de proyecto y versiones
 
-| ID | Requisito | Estado anterior | Estado actual | Evidencia | Pendiente |
+| ID | Requisito | Estado anterior | Estado actual | Evidencia | Alcance o referencia |
 |---|---|---|---|---|---|
 | 8.01 | Cuatro sprints y objetivos | COMPLETO | COMPLETO | README de cada sprint | — |
 | 8.02 | Artefactos Sprint 1 | COMPLETO | COMPLETO | Reconstrucción documentada del Sprint 1 | — |
@@ -159,27 +159,4 @@ La matriz registra 83 comprobaciones completas, 15 parciales, una sin verificar 
 | Calidad de implementación | 1,0 | [Límites y controles de calidad](CALIDAD_Y_LIMITACIONES.md) |
 | Gestión de proyecto y versiones | 1,0 | [Registro de sprints](BACKLOG_TRAZABILIDAD.md#reconstrucción-retrospectiva-de-las-revisiones-por-sprint), [changelog](sprint-4/CHANGELOG.md) y [ensayo](DEMO_FINAL_10_12_MIN.md#resultado-observado-del-ensayo-del-4-de-diciembre-de-2026) |
 
-El criterio 8.10 permanece parcial hasta la presentación y la publicación del candidato. Las revisiones y retrospectivas originales que no se localizaron conservan su estado en la matriz.
-
-### Criterios abiertos y tipo de intervención
-
-La columna **Prueba disponible** indica qué parte del criterio ya tiene respaldo. «Técnica» corresponde a una corrección o comprobación que aún afecta el cumplimiento. «Persona» identifica una aprobación, configuración del propietario o evidencia histórica que el código no puede aportar.
-
-| ID | Consigna | Prueba disponible | Técnica pendiente | Persona | Mejora opcional |
-|---|---|---|---|---|---|
-| `1.12` | Obligatorio | Backlog, tests, PR e índice | — | Revisión vinculada al corte | — |
-| `2.09` | Obligatorio | Problemas HTTP reales y pruebas de mapeo | Casos aplicables aún sin cobertura | — | Matriz cartesiana de errores ajenos a una ruta |
-| `3.09` | Obligatorio como patrón justificado | ADR y pruebas de persistencia | — | Valorar alcance de la separación | Segundo motor o puertos sin consumidor |
-| `3.10` | Obligatorio | ADR, sustitución de políticas, FEFO e IT | — | Validación de diseño | Abstraer cada consulta JDBC |
-| `5.01` | Obligatorio | CI del PR y pruebas locales | CI del nuevo SHA | Revisión del resultado | — |
-| `5.07` | Obligatorio | PR abierto | — | Revisión independiente | — |
-| `5.10` | Obligatorio como construcción reproducible e identidad verificable | Bases fijadas, build y rollback por identidad | Identidad GHCR ya verificada | Autorizar la promoción | Identidad binaria entre builds independientes |
-| `5.12` | Obligatorio | Restricción a tags v* verificada | — | Configurar revisor y demostrar espera y aprobación | — |
-| `6.12` | Obligatorio como evidencia de operación | Runbook y entrega local | — | Confirmar responsable y destino operativo | Guardias de producción |
-| `7.04` | Obligatorio | Compose exige claves, muestra de logs saneada | Verificar entorno definitivo | Configurar gestor del entorno autorizado | — |
-| `7.10` | Obligatorio dentro del recorrido vertical | Proyección diferenciada de reserva y pedido | — | Validar alcance en defensa | Fulfillment completo |
-| `8.03` | Obligatorio | Incremento y SAT | — | Acta auténtica del Sprint 2 | — |
-| `8.04` | Obligatorio | Evidencias de Sprint 3, CI y rollback | — | Revisión y gobernanza | — |
-| `8.06` | Obligatorio | Evidencias Sprint 4, k6 y observabilidad | Gates del candidato | Presentación y autorización release | — |
-| `8.07` | Obligatorio | Registros existentes de los cuatro sprints | — | Aportar reviews y retrospectivas auténticas faltantes | — |
-| `8.10` | Obligatorio | Guion de 11:30 ensayado en laboratorio y releases históricos | Verificar candidato publicado | Aprobar release y realizar demo | Grabar video |
+Los puntos abiertos de integración, gestión de versiones, sustentación y registros se reúnen en el [estado del proyecto](ENTREGA_FINAL.md#estado-del-proyecto).

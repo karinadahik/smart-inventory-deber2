@@ -21,14 +21,14 @@ bash scripts/sat.sh
 
 Esperar a que la salud indique `UP` antes del SAT. V9000 solo se habilita para laboratorio y exige los saldos originales de la semilla y ausencia de reservas. Calcula las fechas respecto del día UTC de arranque y mantiene un lote vencido. El SAT consume stock y aprueba una sugerencia. Para repetirlo, usar otra base descartable con otro nombre de proyecto y puertos libres. No reutilizar la base de otro entorno.
 
-**Responsable registrado:** para SAT-1 a SAT-8 se consigna el **rol equipo de desarrollo / ejecutor de CI**, no un nombre personal porque no existe asignación nominativa acreditada. SAT-9 cuenta con ejecución manual documentada; SAT-10 continúa pendiente.
+**Responsable registrado:** para SAT-1 a SAT-8 se consigna el **rol equipo de desarrollo / ejecutor de CI**, no un nombre personal porque no existe asignación nominativa acreditada. SAT-9 cuenta con ejecución manual documentada y SAT-10 con un [ensayo de carga ligera](sprint-4/resultados/ANALISIS_K6.md).
 
 | ID | Historia | Paso | Resultado esperado | Observado / evidencia | Responsable (rol) |
 |---|---|---|---|---|---|
-| SAT-1 | US-01 | Consultar inventario de SKU-1001 en BOD-UIO | 200; página con lotes y cantidades coherentes | **Histórico:** PASS HTTP 200. **Nuevas aserciones:** página, SKU, ubicación, lote y coherencia de cantidades; ejecución integral pendiente. | Equipo de desarrollo / CI |
+| SAT-1 | US-01 | Consultar inventario de SKU-1001 en BOD-UIO | 200; página con lotes y cantidades coherentes | **Histórico:** PASS HTTP 200. **Nuevas aserciones:** página, SKU, ubicación, lote y coherencia de cantidades; verificadas en el [ensayo del candidato](DEMO_FINAL_10_12_MIN.md#resultado-observado-del-ensayo-del-4-de-diciembre-de-2026). | Equipo de desarrollo / CI |
 | SAT-2 | Seguridad | Sin `X-Api-Key` / scope insuficiente | 401 / 403 con error documentado | **PASS 401 y 403**; el script no verifica el `Content-Type` de ambas respuestas | Equipo de desarrollo / CI |
 | SAT-3 | US-02 | Reservar 35 u. de SKU-1001 | 201, asignación FEFO L-B antes que L-A, excluye vencidos | **Histórico:** PASS HTTP 201. El script actualizado exige 30 de L-B y 5 de L-A. | Equipo de desarrollo / CI |
-| SAT-4 | US-02 | Repetir la petición con misma clave | 200, replay, mismo ID, sin duplicar reserva | **Histórico:** PASS 200 y mismo `reservationId`. **Nuevas aserciones:** ID no vacío, cabecera `Idempotent-Replay: true` y saldo reservado por lote sin cambios; ejecución integral pendiente. | Equipo de desarrollo / CI |
+| SAT-4 | US-02 | Repetir la petición con misma clave | 200, replay, mismo ID, sin duplicar reserva | **Histórico:** PASS 200 y mismo `reservationId`. **Nuevas aserciones:** ID no vacío, cabecera `Idempotent-Replay: true` y saldo reservado por lote sin cambios; verificadas en el [ensayo del candidato](DEMO_FINAL_10_12_MIN.md#resultado-observado-del-ensayo-del-4-de-diciembre-de-2026). | Equipo de desarrollo / CI |
 | SAT-5 | US-02 | Reservar 99 999 u. | 409 y stock intacto | **PASS HTTP 409 y `INSUFFICIENT_STOCK`**; el script no comprueba saldo posterior | Equipo de desarrollo / CI |
 | SAT-6 | US-04 | Consultar dashboard tras reservar (≤15 s) | Fila actualizada y `lastUpdatedAt`, `processingDelayMs`, `stale=false` | **Histórico:** presencia de SKU-1001. El script actualizado comprueba el ID y estado de la reserva de esta corrida, la demora y la frescura. | Equipo de desarrollo / CI |
 | SAT-7 | US-03 | Reserva SKU-2002 y consultar sugerencias | Reserva 201 y una sugerencia OPEN | **Histórico:** una sugerencia OPEN. El script actualizado exige 201. El redelivery se comprueba por separado en `MessagingFlowIT`. | Equipo de desarrollo / CI |
@@ -43,7 +43,7 @@ Esperar a que la salud indique `UP` antes del SAT. V9000 solo se habilita para l
 - Los resultados existentes de CI confirman que el script configurado se ejecutó con éxito, sin ampliar su cobertura declarativa.
 - SAT-9 y SAT-10 tienen registros separados. El resultado de SAT-10 cubre la carga ligera local documentada.
 
-## Ensayo pendiente de DLQ
+## Protocolo de ensayo de DLQ
 
 1. Con autorización, levantar una instancia aislada y verificar que `inventory.dlq` esté vacía. Registrar el SHA y la política de reintentos.
 2. Enviar a una sola cola consumidora un evento sintético con ID único y un payload que falle durante el procesamiento, antes de escribir datos de negocio. Observar los intentos y el rechazo final.

@@ -58,9 +58,7 @@ Cierre del Sprint 4. Se comprobó en Actions que la ejecución **#38 / 471433566
 
 [GH20 · Verificación del digest GHCR](github/GH20_digest_ghcr.jpg) · 3 de diciembre de 2026 · criterio 5.09. Muestra el job aprobado y los pasos de comparación. El digest completo y los resultados por CVE constan en el [informe verificado](../sprint-4/resultados/candidato-boot4/trivy-ghcr.txt).
 
-### Evidencias de gobernanza pendientes
-
-La revisión independiente del PR y la aprobación efectiva de `production-approval` siguen pendientes. La recepción del aviso de fallos está acreditada dentro de Actions. Una entrega por correo requeriría evidencia del receptor autorizado.
+Consultar el [estado del proyecto](../ENTREGA_FINAL.md#estado-del-proyecto) para el estado de integración y publicación.
 
 Para el candidato local posterior al commit indicado arriba, usar el [guion actualizado](../DEMO_FINAL_10_12_MIN.md#orden-de-presentación) y la [auditoría final](../AUDITORIA_FINAL.md). Las capturas A, B y C y las diez imágenes históricas se conservan con el alcance original. El [índice del candidato final](../sprint-4/CANDIDATO_FINAL.md) identifica fecha, digest, comando, entorno, resultado y archivo de cada nueva evidencia. La [verificación de la fase anterior](../sprint-4/VERIFICACION_RELEASE_LOCAL.md) se conserva por separado.
 

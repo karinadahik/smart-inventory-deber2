@@ -25,8 +25,14 @@ Las 29 capturas y los resultados históricos conservan su procedencia. También 
 
 La cabecera del PR contiene el cierre documental y sus propios checks. [Commit de entrega](https://github.com/karinadahik/smart-inventory-deber2/pull/15/commits) · [CI de la entrega](https://github.com/karinadahik/smart-inventory-deber2/pull/15/checks).
 
-## Revisión y publicación
+## Estado del proyecto
 
-El PR está pendiente de revisión humana independiente. La publicación de `v1.1.0` también requiere la aprobación de `production-approval`. [Estado de gobernanza](CIERRE_GITHUB.md) · [Notas de versión](sprint-4/RELEASE_NOTES.md).
+| Área | Estado y siguiente paso |
+|---|---|
+| Integración | El PR #15 permanece abierto. La política de protección de `main` exige controles de integración aprobados y la aprobación del PR por un revisor distinto de quien incorporó el último cambio. La aprobación requerida aún no consta. |
+| Gestión de versiones | `v1.1.0` es un candidato sin publicar. La promoción requiere validar el commit integrado, comprobar la imagen por digest y obtener la aprobación del release en `production-approval`. |
+| Demostración | El ensayo técnico está documentado. Falta realizar la sustentación ante el profesor. |
+| Registros de proyecto | Los sprints 1 y 2 incluyen reconstrucciones documentales. Las actas originales de revisión que no se localizaron siguen sin acreditarse. |
+| Avisos de CI | La notificación dentro de Actions se verificó. La entrega por correo o a un receptor institucional permanece sin comprobar. |
 
-El aviso interno quedó verificado en Actions. La entrega por correo o a un receptor institucional conserva un pendiente distinto.
+[Política de integración y procedimiento de promoción](CIERRE_GITHUB.md) · [Notas de versión](sprint-4/RELEASE_NOTES.md) · [Registro del ensayo](DEMO_FINAL_10_12_MIN.md#resultado-observado-del-ensayo-del-4-de-diciembre-de-2026).

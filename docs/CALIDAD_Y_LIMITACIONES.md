@@ -16,8 +16,8 @@ El dashboard distingue `lastStatus`, que pertenece a la reserva, de `inventoryFu
 | Alertas del pipeline | GitHub Actions muestra estados de jobs | No se identificó una notificación/alerta automatizada de fallos de CI a un canal de guardia |
 | Circuit breaker | No se identificó en el código inspeccionado | No se ha demostrado una dependencia externa síncrona que obligue a introducirlo; justificar su omisión y reevaluar si cambia el diseño |
 | Reintentos con jitter | Política exponencial aleatorizada en `RabbitConfig`, hasta tres intentos configurados. `MessagingFlowIT` indujo un fallo de escritura de PostgreSQL y verificó la recuperación | La prueba comprueba el reintento y su efecto. Los tiempos individuales del jitter no se usan como aserción |
-| Recuperación real del broker/DLQ | [SAT-9 histórico](sprint-4/resultados/SAT9_ejecucion.txt) y `MessagingFlowIT` con RabbitMQ y PostgreSQL descartables | La prueba de DLQ acredita el mensaje rechazado y sus cabeceras `x-death`. Reprocesamiento operativo y entrega de la alerta siguen pendientes |
-| Rollback persistente | Fallo de smoke test controlado y recuperación CI | No se probó revertir un despliegue persistente a un artefacto previo |
+| Recuperación real del broker/DLQ | [SAT-9 histórico](sprint-4/resultados/SAT9_ejecucion.txt) y `MessagingFlowIT` con RabbitMQ y PostgreSQL descartables | La prueba de DLQ acredita el mensaje rechazado y sus cabeceras `x-death`. El ensayo posterior verificó reprocesamiento y entrega de la alerta a un receptor local. [Resultados](sprint-4/resultados/cierre-tecnico/RESUMEN.md) |
+| Rollback persistente | [Ensayo de defensa](DEMO_FINAL_10_12_MIN.md#resultado-observado-del-ensayo-del-4-de-diciembre-de-2026) | La recuperación conservó PostgreSQL y los saldos en el entorno de laboratorio |
 | Demo final | [`DEMO_FINAL_10_12_MIN.md`](DEMO_FINAL_10_12_MIN.md) | Guion disponible; no hay video ni confirmación de presentación en vivo |
 
 **Criterio de rigor:** en la defensa distinguir funcionalidad implementada, prueba automatizada, resultado observado y capacidad que aún carece de validación. Si el profesor pide evidencia extra, añadirla después de ejecutar realmente las pruebas.
@@ -40,4 +40,4 @@ La verificación posterior del 3 de diciembre de 2026 concluyó con **26 pruebas
 - DLQ: el fallo persistente produjo tres intentos de escritura. El test inspeccionó `x-death`, corrigió la causa y confirmó el enrutamiento antes de hacer ack. Un segundo envío del mismo `eventId` quedó deduplicado. Se reconciliaron unidades, proyección y registro de procesamiento.
 - Consumidores: se observaron al menos dos consumidores efectivos en ambas colas, con prefetch configurado de diez. La prueba acotó el timeout a un segundo e indujo una operación de PostgreSQL de dos segundos para comprobar la recuperación por reintento. El mensaje JSON inválido fue a DLQ y una prueba aparte comprobó los intervalos del backoff aleatorizado.
 
-La ejecución de GitHub Actions para estos cambios queda pendiente de publicación autorizada.
+La [ejecución de referencia](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47413122850) corresponde a una revisión posterior y se registra por separado.

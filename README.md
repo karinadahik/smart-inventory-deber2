@@ -60,7 +60,7 @@ El workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) ejecuta `mvn 
 
 ## Observabilidad, operación y límites de la evidencia
 
-El candidato local se identifica por su digest. La evaluación de seguridad de Spring MVC y el cierre pendiente de promoción están documentados en el [ADR 0004](docs/adr/0004-spring-mvc-vex-y-candidato.md) y en la [guía de GitHub](docs/CIERRE_GITHUB.md).
+El candidato local se identifica por su digest. La evaluación de seguridad de Spring MVC y la política de integración y promoción están documentados en el [ADR 0004](docs/adr/0004-spring-mvc-vex-y-candidato.md) y en la [guía de GitHub](docs/CIERRE_GITHUB.md).
 
 - Dashboard Prometheus/Grafana, cinco reglas de alerta y tests sintéticos de tres escenarios: `docs/sprint-4/`, `ops/`.
 - k6 GET inventario, **2 usuarios virtuales / 30 s / 30 peticiones**, p95 **18,73 ms**, 0 % HTTP errores: carga ligera, **no** máxima capacidad y **no** prueba completa de reserva.

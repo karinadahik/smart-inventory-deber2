@@ -2,7 +2,7 @@
 
 ## v1.1.0 · borrador académico
 
-Candidato de [PR #15](https://github.com/karinadahik/smart-inventory-deber2/pull/15), con [changelog](CHANGELOG.md), [evidencias](../evidencias-finales/INDICE.md) y [controles de promoción](../CIERRE_GITHUB.md). El corte técnico `8415482` pasó siete checks. Se verifica nuevamente el SHA de cabecera antes de la revisión independiente.
+Candidato de [PR #15](https://github.com/karinadahik/smart-inventory-deber2/pull/15), con [changelog](CHANGELOG.md), [evidencias](../evidencias-finales/INDICE.md) y [controles de promoción](../CIERRE_GITHUB.md). El corte técnico `8415482` pasó siete checks. La revisión de código debe comprobar el SHA de cabecera. [Estado del proyecto](../ENTREGA_FINAL.md#estado-del-proyecto).
 
 Antes de etiquetar, comprobar el CI del SHA integrado en `main` y la configuración efectiva de `production-approval`. El workflow del tag genera su propio digest. Validar ese digest, el escaneo, la salud, SAT y DAST antes de aprobar la publicación. El rollback ensayado restaura la imagen estable y comprueba el stock en la misma base de laboratorio.
 

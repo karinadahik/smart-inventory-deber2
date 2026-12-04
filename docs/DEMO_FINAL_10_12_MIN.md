@@ -50,9 +50,9 @@ En Prometheus, usa la consulta `up` y abre **Alerts** para señalar la continuid
 | 3:40–4:45 | Tercer GET y SAT-6/7/8. Enseñar frescura de datos y separar estado de reserva de estado del pedido. | [Índice de capturas](evidencias-finales/INDICE.md) |
 | 4:45–6:10 | RabbitMQ y Outbox. Explicar la caída del broker, el mensaje en DLQ, la recuperación y la reconciliación mediante el ensayo registrado. | [Resultados del ensayo](sprint-4/resultados/cierre-tecnico/RESUMEN.md) y [runbook](runbook.md) |
 | 6:10–7:25 | 47 pruebas, alcance de JaCoCo y controles de la imagen. | [Índice de evidencias](evidencias-finales/INDICE.md) |
-| 7:25–8:45 | Checks del PR, SAT/DAST en staging y Trivy por digest. Mostrar qué aprobación falta para promover. | [CI del corte](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47401316727) y [gobernanza y publicación](CIERRE_GITHUB.md) |
+| 7:25–8:45 | Checks del PR, SAT/DAST en staging y Trivy por digest. Explicar la política de integración y aprobación del release. | [CI del corte](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47401316727) y [gobernanza y publicación](CIERRE_GITHUB.md) |
 | 8:45–10:00 | Prometheus, Grafana y Jaeger. Seguir la recepción hasta el consumidor en la evidencia guardada. Explicar el aviso recibido en Actions y diferenciarlo de la entrega local de Alertmanager. | [Evidencias de operación](evidencias-finales/INDICE.md) |
-| 10:00–11:30 | Mostrar el fallo controlado, el rollback con stock conservado y el p95 del ensayo ligero. «Recuperamos el servicio y comprobamos los datos. El paso pendiente es la aprobación independiente.» | [Rendimiento](sprint-4/resultados/ANALISIS_K6.md) y [entrega](ENTREGA_FINAL.md) |
+| 10:00–11:30 | Mostrar el fallo controlado, el rollback con stock conservado y el p95 del ensayo ligero. «Recuperamos el servicio y comprobamos los datos.» | [Rendimiento](sprint-4/resultados/ANALISIS_K6.md) y [entrega](ENTREGA_FINAL.md) |
 
 ## Resultado observado del ensayo del 4 de diciembre de 2026
 
@@ -63,7 +63,7 @@ En Prometheus, usa la consulta `up` y abre **Alerts** para señalar la continuid
 | Seguridad | ZAP pasivo devolvió 0 en la red descartable. El resultado Trivy por digest pertenece al CI enlazado arriba. |
 | Fallo y rollback | A las 14:27:39 (Ecuador), health bloqueó el candidato defectuoso. A las 14:27:44, la imagen estable volvió a quedar saludable. La consulta devolvió el mismo físico/reservado antes y después para los cuatro lotes: L-A 40/10, L-B 30/30, L-C 110/0 y L-OLD 20/0. |
 
-Registro local generado por el ensayo: `target/si-release-8f9aa7da2c/rollback.txt` y `sat.txt` en el mismo directorio. Para la defensa sin Docker, usar el [fallo controlado](evidencias-finales/capturas/E11_CI11_fallo.png), la [recuperación del pipeline](evidencias-finales/capturas/E12_recuperacion.png), [Prometheus](evidencias-finales/capturas/E01_prometheus_api_rabbitmq_up.png), [Grafana](evidencias-finales/capturas/E02_dashboard_http_memoria.png) y [Jaeger](evidencias-finales/capturas/E07_jaeger_listado_trazas.png). El fallo del pipeline y el rollback del laboratorio son dos ensayos distintos. La presentación ante el profesor queda pendiente.
+Registro local generado por el ensayo: `target/si-release-8f9aa7da2c/rollback.txt` y `sat.txt` en el mismo directorio. Para la defensa sin Docker, usar el [fallo controlado](evidencias-finales/capturas/E11_CI11_fallo.png), la [recuperación del pipeline](evidencias-finales/capturas/E12_recuperacion.png), [Prometheus](evidencias-finales/capturas/E01_prometheus_api_rabbitmq_up.png), [Grafana](evidencias-finales/capturas/E02_dashboard_http_memoria.png) y [Jaeger](evidencias-finales/capturas/E07_jaeger_listado_trazas.png). El fallo del pipeline y el rollback del laboratorio son dos ensayos distintos.
 
 ## Preguntas del profesor
 
@@ -81,4 +81,4 @@ Registro local generado por el ensayo: `target/si-release-8f9aa7da2c/rollback.tx
 12. **¿Qué demuestra JaCoCo?** La captura mide 23,55 % de líneas y 21,26 % de ramas en un corte histórico con 23 pruebas Surefire. Las integraciones de Failsafe quedan fuera de esa medición.
 13. **¿Cómo se trató la vulnerabilidad?** El ADR 0004 explica VEX y la migración autorizada a Spring Boot 4. El CI valida la imagen por digest y conserva reportes Trivy con y sin VEX.
 14. **¿Cómo se demuestra el rollback?** Un candidato de prueba sin health impide la promoción. El ensayo vuelve a la misma imagen estable y compara stock antes y después en la misma base.
-15. **¿Por qué v1.1.0 sigue pendiente?** Un CI aprobado acredita controles automáticos. El ruleset y `production-approval` requieren revisión independiente antes de integrar y publicar.
+15. **¿Qué controles habilitan la publicación de v1.1.0?** Un CI aprobado acredita controles automáticos. El ruleset y `production-approval` exigen aprobación del Pull Request y del release. El [estado del proyecto](ENTREGA_FINAL.md#estado-del-proyecto) registra su aplicación al candidato.

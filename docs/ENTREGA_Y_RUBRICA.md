@@ -19,7 +19,7 @@
 - [CI del tag `v1.0.2`](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/45897569340): `completed/success`.
 - [Release `v1.0.2`](https://github.com/karinadahik/smart-inventory-deber2/releases/tag/v1.0.2): publicado y verificado. Versiones posteriores: [última publicación](https://github.com/karinadahik/smart-inventory-deber2/releases/latest).
 - **Historial:** [PR #8](https://github.com/karinadahik/smart-inventory-deber2/pull/8) / [v1.0.0](https://github.com/karinadahik/smart-inventory-deber2/releases/tag/v1.0.0) y [PR #9](https://github.com/karinadahik/smart-inventory-deber2/pull/9) / [v1.0.1](https://github.com/karinadahik/smart-inventory-deber2/releases/tag/v1.0.1) se conservan como versiones anteriores.
-- **Sin evidencia adjunta:** ZIP integral como *asset* del release, aprobación humana obligatoria del entorno `production-approval`, rollback a versión persistente anterior o grabación real de la demo.
+- **Sin evidencia adjunta:** ZIP integral como *asset* del release, aprobación del release del entorno `production-approval`, rollback a versión persistente anterior o grabación real de la demo.
 
 ## Rubrica — límites que deben declararse
 
@@ -29,12 +29,12 @@
 | APIs y contratos | `openapi/openapi.yaml`, controladores y `OpenApiContractTest` |
 | Mensajería | `OutboxWriter`, `OutboxPublisher`, `ProcessedEvents`, `RabbitConfig`; SAT-9 PASS en laboratorio; evidencia en sprint-4/resultados/SAT9_ejecucion.txt |
 | Pruebas y SAT | Testcontainers y `mvn verify` con CI verde; SAT-1..8 y SAT-9 en laboratorio, DAST pasivo; véase [triaje de hallazgos](security/DAST_TRIAGE.md); no equivale a todas las pruebas posibles |
-| CI/CD y DevSecOps | `.github/workflows/ci.yml`, Checkstyle básico en [CI de `2e7dcab`](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/45912739074), staging temporal y detención y recuperación tras fallo de smoke test. Rollback de una versión desplegada pendiente. |
+| CI/CD y DevSecOps | `.github/workflows/ci.yml`, Checkstyle básico en [CI de `2e7dcab`](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/45912739074), staging temporal y detención y recuperación tras fallo de smoke test. El [ensayo posterior](DEMO_FINAL_10_12_MIN.md#resultado-observado-del-ensayo-del-4-de-diciembre-de-2026) verificó rollback en laboratorio. |
 | Observabilidad | `docs/sprint-4/`, prometheus/alertas, k6, Jaeger, `runbook.md` |
 | Calidad de implementación | arquitectura por paquetes, manejo de excepciones, roles/scopes y Docker Compose |
 | Gestión/versiones/demo | PR #10 y corte técnico v1.0.2 (última publicación enlazada arriba); **guion de demo** disponible, **grabación/enlace aún no provistos** |
 
-**No se atribuye puntuación numérica ni se afirma cumplimiento del 100%**: corresponde al docente evaluar la cobertura de los pendientes.
+La [matriz de cumplimiento](AUDITORIA_FINAL.md) vincula cada criterio con sus evidencias y límites.
 
 **Cobertura local con JaCoCo.** Las 23 pruebas ejecutadas únicamente con Surefire cubrieron el 23,55 % de las líneas (114/484) y el 21,26 % de las ramas (27/127). La medición excluye las pruebas de integración de Failsafe.
 

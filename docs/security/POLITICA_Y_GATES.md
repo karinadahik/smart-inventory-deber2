@@ -14,12 +14,12 @@ El VEX existente se limita a las condiciones justificadas en [la evaluación de 
 ## Resultado del candidato local del 3 de diciembre de 2026
 
 - Gitleaks escaneó 21 commits, con código 0 y sin hallazgos. Esa ejecución cubrió el historial Git.
-- Trivy SCA devolvió 0 para el POM con el filtro alto/crítico. El escaneo de la imagen local devolvió **1** y reportó `CVE-2026-47884` y `CVE-2026-47890` en `spring-webmvc:6.2.19` como críticos. El VEX existente nombra el producto GHCR y el resultado para el archivo de imagen local mantuvo ambos hallazgos. La aplicabilidad del VEX al digest y referencia exactos de CI sigue pendiente.
+- Trivy SCA devolvió 0 para el POM con el filtro alto/crítico. El escaneo de la imagen local devolvió **1** y reportó `CVE-2026-47884` y `CVE-2026-47890` en `spring-webmvc:6.2.19` como críticos. El VEX existente nombra el producto GHCR y el resultado para el archivo de imagen local mantuvo ambos hallazgos. En ese corte todavía no se había verificado la referencia exacta de CI. La comparación posterior se documenta en el [ADR 0004](../adr/0004-spring-mvc-vex-y-candidato.md).
 - Spring clasifica sus avisos como medio y bajo, respectivamente, y lista 6.2.20 como corrección de soporte empresarial y 7.0.9 como corrección abierta. La política conservó el bloqueo del scanner y no amplió el VEX ni incorporó una migración mayor de Spring para obtener un resultado verde. [Aviso CVE-2026-47884](https://spring.io/security/cve-2026-47884/) · [Aviso CVE-2026-47890](https://spring.io/security/cve-2026-47890/)
-- ZAP pasivo devolvió 0, con 120 comprobaciones aprobadas y cero advertencias. El SBOM CycloneDX fue generado por Maven. La publicación del SBOM de la imagen y la ejecución real de CodeQL corresponden a GitHub Actions y siguen pendientes.
-- La política SARIF aceptó una entrada sintética con severidad 1 y rechazó otra con severidad 7. Esta prueba valida la decisión del gate, con el análisis real de CodeQL pendiente en GitHub.
+- ZAP pasivo devolvió 0, con 120 comprobaciones aprobadas y cero advertencias. El SBOM CycloneDX fue generado por Maven. La publicación del SBOM de la imagen y la ejecución real de CodeQL se documentan en las [ejecuciones de GitHub Actions](../evidencias-finales/INDICE.md#verificación-remota-del-candidato).
+- La política SARIF aceptó una entrada sintética con severidad 1 y rechazó otra con severidad 7. Esta prueba valida la decisión del gate, de forma aislada. El análisis real de CodeQL se registró en GitHub Actions.
 
-## Configuración de GitHub pendiente de autorización
+## Política de integración y publicación
 
 1. Crear una regla activa para `main` en Settings → Rules → Rulesets. Exigir pull request y una revisión aprobatoria, descartar aprobaciones tras cambios y exigir resolución de conversaciones. Restringir bypass, force push y borrado.
 2. Exigir rama actualizada y estos checks del workflow `ci`: `secrets-scan`, `build-test`, `sast`, `sca`, `package` y `PR staging, SAT and DAST`. Seleccionar los nombres que GitHub ofrezca tras una primera ejecución autorizada. Los jobs de staging de `main` y tags no son checks de PR.
