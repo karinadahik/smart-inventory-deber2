@@ -19,12 +19,14 @@ Aplicación Java 21 para recepción y consulta de existencias, reserva FEFO, rep
 
 ## Corte y promoción
 
-El corte validado `bdb298d` usa Spring Boot 4.0.10 con Java 21. Sus siete checks remotos pasaron y Trivy reportó cero vulnerabilidades críticas con y sin VEX sobre el digest GHCR `sha256:667842840efa7d9247aabff61eeddf2b94314f80417edacc60c15e8544bae9bb`. La evidencia previa incluye 46 pruebas Maven, 25 comprobaciones SAT y 120 PASS de ZAP. La revisión y la promoción de `v1.1.0` siguen pendientes. [CI del corte validado](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47206406125) · [Validación del candidato](sprint-4/resultados/candidato-boot4/RESUMEN.md) · [Estado de gobernanza](CIERRE_GITHUB.md).
+El corte técnico evaluado es `0a35e1717c7f56ab9ec331c2e016d9d254654fa2` en `feature/final-compliance-smart-inventory`. Usa Java 21 y Spring Boot 4.0.10. Pasaron 47 pruebas Maven, Checkstyle y siete checks remotos. Trivy reportó cero críticas con y sin VEX para `sha256:f7d88aa1354da81e88daa108c669d58eb872686fca2e43458d89a3660d6d3404`. [CI](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47211739765) · [Reportes Trivy](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47211739765/artifacts/15777189624).
+
+Las 29 capturas y los resultados históricos conservan su procedencia. También están disponibles el [registro técnico de Sprint 3](sprint-3/CIERRE.md) y la [retrospectiva de Sprint 4](sprint-4/RETROSPECTIVA.md).
+
+La cabecera del PR contiene el cierre documental y sus propios checks. [Commit de entrega](https://github.com/karinadahik/smart-inventory-deber2/pull/15/commits) · [CI de la entrega](https://github.com/karinadahik/smart-inventory-deber2/pull/15/checks).
 
 ## Revisión y publicación
 
-La rama evaluable es `feature/final-compliance-smart-inventory`. La pestaña Commits del PR #15 identifica el corte de entrega, que incorpora la evidencia del candidato técnico `f7809a6` y del [fallo controlado](sprint-4/resultados/candidato-boot4/pipeline-alert-proof.txt).
-
-Solicitud preparada para un colaborador autorizado con permiso de escritura en el repositorio. Revisar la cabecera del PR, comprobar el digest, los checks y la rúbrica, y emitir una revisión independiente en GitHub. Para `production-approval`, el revisor designado requiere al menos lectura y debe ser distinto de quien inicia el despliegue. Activar revisión requerida, impedir autoaprobación y mantener la restricción `v*`. La publicación debe esperar la aprobación efectiva del entorno.
+El PR sigue bloqueado a la espera de una revisión independiente. La estimación condicionada a revisión, integración y publicación es 9,72/10. [Procedimiento de cierre](ESTADO_CONTINUACION.md).
 
 El aviso interno quedó verificado en Actions. La entrega por correo o a un receptor institucional conserva un pendiente distinto.

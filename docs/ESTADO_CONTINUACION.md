@@ -1,11 +1,19 @@
 # Estado de continuación
 
-- Último commit validado en GitHub: `bdb298df0784024c86140eba268a680fd087fe15`. El commit que incorpora este documento contiene el nuevo ensayo HTTP.
-- Rama actual: `feature/final-compliance-smart-inventory`, PR #15.
-- Tareas completadas: validados tres errores HTTP de reposición y comprobado el alcance de DAST en la rúbrica original. Estimación de 9,42/10. Se conservan las 29 capturas.
-- Tarea en ejecución: verificar los checks de la revisión que contiene este documento después de publicar la rama.
-- Tareas pendientes: revisión independiente, aprobación del entorno, integración, release v1.1.0 y demo. Queda por confirmar el destino externo de alertas si se usa en la operación.
-- Archivos modificados: ReservationFlowIT, auditoría, entrega, índice y continuidad.
-- Últimas pruebas: Maven verify, 47 aprobadas (29 Surefire, 18 Failsafe), y Checkstyle, cero infracciones. El corte bdb298d tiene siete checks en Actions 47206406125 y cero críticos con y sin VEX en el digest registrado en la entrega.
-- Bloqueos: PR abierto y bloqueado. Falta revisor independiente autorizado y aprobación efectiva de production-approval.
-- Siguiente acción: verificar la ejecución del SHA nuevo en el PR. El propietario identifica al revisor independiente y configura la aprobación del entorno manteniendo la restricción v*.
+- Último commit evaluable: `0a35e1717c7f56ab9ec331c2e016d9d254654fa2`, rama `feature/final-compliance-smart-inventory`, [PR #15](https://github.com/karinadahik/smart-inventory-deber2/pull/15).
+- Completado: estimación 9,42/10. [CI 47211739765](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47211739765), siete checks aprobados, 47 pruebas Maven, Checkstyle sin infracciones y Trivy con cero críticas con y sin VEX. Se conservan 29 capturas.
+- Cierre documental versionado: `ENTREGA_FINAL.md`, `DEMO_FINAL_10_12_MIN.md` y este registro. Son material de defensa y seguimiento del corte técnico. [Checks de la cabecera](https://github.com/karinadahik/smart-inventory-deber2/pull/15/checks).
+- Bloqueo: PR abierto y bloqueado. Ruleset 28676714 activo y sin bypass. La consulta de colaboradores y revisiones no identificó un revisor independiente autorizado. `v1.1.0` no existe. Falta la aprobación efectiva de `production-approval`.
+- Siguiente acción del propietario: proporcionar el usuario de GitHub de una persona independiente de la autoría. Debe aceptar acceso Write si aún carece de él. Designarla en `production-approval` con revisión requerida, impedir autoaprobaciones y mantener la restricción de tags `v*`. Confirmar los controles efectivos antes de iniciar la promoción.
+
+## Procedimiento cuando exista revisor
+
+1. Solicitar revisión en PR #15. El revisor comprueba la cabecera exacta, checks, artefacto y evidencia, y envía **Approve**. Si cambia el SHA, verificar el nuevo CI y la aprobación vigente.
+2. Cuando GitHub habilite el merge mediante el flujo normal, integrar por squash. Registrar el SHA resultante de `main` y esperar el CI de ese SHA, incluidos staging y SAT/DAST.
+3. Verificar que `v1.1.0` sigue libre y que el entorno exige aprobación independiente. Solo después de los controles anteriores, crear el tag en el SHA integrado para iniciar el workflow. El tag inicia la validación y el job `release` queda pendiente del entorno.
+4. El revisor del despliegue comprueba el SHA del tag y el digest creado por ese workflow, el escaneo, la salud, SAT y DAST. Autoriza desde **Review deployments** únicamente con las pruebas aprobadas. El workflow publica el release. Confirmar versión, SHA, digest y enlace de evidencia en el release final. Ante cualquier fallo, detener la publicación y registrar el bloqueo.
+
+## Aviso externo e historia
+
+- El [fallo controlado](https://github.com/karinadahik/smart-inventory-deber2/actions/runs/47205551821) acredita recepción en Actions. Para correo, la persona autorizada activa Email en Settings → Notifications → System → Actions y observa el repositorio. Puede reejecutar ese mismo workflow aislado y conservar el correo con el ID del nuevo intento, ocultando dirección y datos personales. La recepción externa sigue sin comprobarse.
+- Evidencias originales localizadas: [cierre de Sprint 3](sprint-3/CIERRE.md) y [retrospectiva de Sprint 4](sprint-4/RETROSPECTIVA.md). Las actas históricas faltantes requieren un registro auténtico del equipo. Los restantes bloqueos obligatorios son aprobación, promoción y demostración.
